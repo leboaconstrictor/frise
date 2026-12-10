@@ -275,6 +275,33 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 .g-legend{font-size:12px;color:var(--muted);text-align:right;margin:-14px 0 10px}
 .g-era small{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;width:104px;text-align:right}
 
+/* ---------- portrait : frise verticale ---------- */
+body.vmode #stage{overflow:hidden;touch-action:none}
+body.vmode .hero h1{font-size:36px}
+body.vmode .hero p{font-size:13px;margin-top:4px}
+body.vmode .hero .cta{margin-top:8px;font-size:14px}
+body.vmode .seg{border-left:0;border-top:2px solid var(--bg);bottom:auto}
+body.vmode .seg.first{border-top:0}
+body.vmode .future{border:1.5px dashed var(--faint);border-top:0}
+body.vmode .axis-l{transform:translateY(-50%)}
+body.vmode .arc.ongoing{background:linear-gradient(180deg,hsl(var(--h) var(--as) var(--al)) calc(100% - 40px),hsl(var(--h) var(--as) var(--al) / .08))}
+body.vmode .arc.sel{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px hsl(var(--h) var(--as) var(--al))}
+.gh{background:var(--hair);pointer-events:none}
+body.vmode .crumb{display:flex}
+body.vmode .crumb #home,body.vmode .crumb .sep{display:none!important}
+.handle.v{cursor:ns-resize}
+.handle.v::after{left:30%;right:30%;top:5px;bottom:auto;width:auto;height:2px}
+.vera{transform:translateY(-50%);cursor:pointer;line-height:1.2}
+.vera b{display:block;font-size:16px;font-weight:650;letter-spacing:-.02em;color:hsl(var(--h) 45% calc(var(--eink) + 8%))}
+.vera small{display:block;font-size:12px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+.vlab{display:flex;gap:8px;align-items:flex-start;cursor:pointer;line-height:1.25}
+.vlab i{width:8px;height:8px;border-radius:2px;background:hsl(var(--h) var(--as) var(--al));margin-top:4px;flex:none}
+.vlab.k-event i{border-radius:50%}
+.vlab span{min-width:0}
+.vlab b{display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vlab small{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vlab.sel b{color:var(--accent)}
+
 @media (max-width:700px){
   .hero h1{font-size:38px}
   .hero p{font-size:14px}
@@ -522,9 +549,16 @@ const stage = $('#stage'), world = $('#world');
 const W = () => stage.clientWidth, H = () => stage.clientHeight;
 const X = ms => (ms - view.start) / view.mpp;
 const T = x => view.start + x * view.mpp;
+/* En portrait sur téléphone, la frise se déroule de haut en bas : X() et T() mesurent alors
+   des positions verticales, et AX() est la longueur de l'axe du temps. */
+let isV = false;
+const isVertical = () => W() < H() && W() < 760;
+const AX = () => isV ? H() : W();
+const V_TOP = 132, V_BOT = 96;
 
 function overviewView() {
   const a = lifeStart(), b = today() + 1.6 * YEAR, w = W();
+  if (isV) { const mpp = (b - a) / Math.max(120, H() - V_TOP - V_BOT); return { start: a - V_TOP * mpp, mpp }; }
   const m = Math.max(20, w * 0.08);
   const mpp = (b - a) / (w - 2 * m);
   return { start: a - m * mpp, mpp };
@@ -538,7 +572,7 @@ function detail() {
 function stopAnim() { if (anim) cancelAnimationFrame(anim.raf); anim = null; }
 function animateTo(target, ms = 650) {
   stopAnim();
-  const w = W();
+  const w = AX();
   const c0 = view.start + w / 2 * view.mpp, l0 = Math.log(view.mpp);
   const c1 = target.start + w / 2 * target.mpp, l1 = Math.log(target.mpp);
   const t0 = performance.now();
@@ -558,6 +592,13 @@ function zoomAt(x, f, animated) {
 }
 function goOverview() { animateTo(overviewView()); }
 function focusRange(a, b) {
+  if (isV) {
+    const top = 64;
+    let bottom = H() - 30;
+    if (cardOpen()) bottom = Math.max(top + 140, H() - card.getBoundingClientRect().height - 20);
+    const avail = bottom - top, mpp = clampMpp((b - a) / avail);
+    return animateTo({ mpp, start: (a + b) / 2 - (top + avail / 2) * mpp });
+  }
   const w = W();
   const cardW = (cardOpen() && w > 700) ? 400 : 0;
   const m = Math.min(90, w * 0.08);
@@ -577,7 +618,7 @@ function tickSpec() {
   return { u: 'm', s: 1 };
 }
 function ticks() {
-  const sp = tickSpec(), w = W(), out = [];
+  const sp = tickSpec(), w = AX(), out = [];
   const y0 = new Date(T(0)).getUTCFullYear() - 1, y1 = new Date(T(w)).getUTCFullYear() + 1;
   if (sp.u === 'y') for (let y = Math.floor(y0 / sp.s) * sp.s; y <= y1; y += sp.s) out.push({ ms: Date.UTC(y, 0, 1), label: String(y), major: false });
   else for (let y = y0; y <= y1; y++) for (let m = 0; m < 12; m += sp.s) out.push({ ms: Date.UTC(y, m, 1), label: m === 0 ? String(y) : MONTHS[m], major: m === 0 });
@@ -670,6 +711,9 @@ function moodCurve(top, bandH, d) {
 }
 
 function render() {
+  isV = isVertical();
+  document.body.classList.toggle('vmode', isV);
+  if (isV) return renderV();
   const w = W(), h = H(), d = detail();
   const T0 = lifeStart(), TN = today();
   world.replaceChildren();
@@ -814,6 +858,198 @@ function render() {
   updateChrome(d);
 }
 
+/* ================= rendu vertical (portrait) =================
+   Le temps descend de haut en bas. Colonne d'années à gauche, puis le ruban des ères,
+   la courbe d'humeur, les arcs en lignes parallèles (façon plan de métro), et une colonne
+   d'étiquettes lisibles sur toute la largeur restante. */
+const fmtShort = iso => { const d = new Date(toMs(iso)); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+function moodCurveV(x0, mw) {
+  const pts = moodPoints(); if (pts.length < 2) return;
+  const base = pts.filter(p => !p.ev), evs = pts.filter(p => p.ev);
+  const h = H(), y0 = Math.max(X(lifeStart()), -10), y1 = Math.min(X(today()), h + 10);
+  if (y1 <= y0) return;
+  const mid = mw / 2, amp = mw / 2 - 3;
+  let path = '';
+  for (let y = y0; ; y += 3) { const yy = Math.min(y, y1); path += `${path ? ' L' : 'M'}${(mid + moodAt(T(yy), base, evs) / 2 * amp).toFixed(1)},${yy.toFixed(1)}`; if (yy >= y1) break; }
+  const dots = evs.map(e => ({ y: X(e.t), x: mid + moodAt(e.t, base, evs) / 2 * amp })).filter(p => p.y > y0 && p.y < y1);
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'mood'); svg.setAttribute('width', mw); svg.setAttribute('height', h);
+  svg.style.left = x0 + 'px'; svg.style.top = '0px';
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="mgv" x1="0" y1="0" x2="${mw}" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--mood-lo)"/><stop offset="1" stop-color="var(--mood-hi)"/></linearGradient>
+      <linearGradient id="mfv" x1="0" y1="0" x2="${mw}" y2="0" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="var(--mood-lo)" stop-opacity=".25"/><stop offset=".5" stop-color="var(--mood-lo)" stop-opacity="0"/>
+        <stop offset=".5" stop-color="var(--mood-hi)" stop-opacity="0"/><stop offset="1" stop-color="var(--mood-hi)" stop-opacity=".25"/>
+      </linearGradient>
+    </defs>
+    <line x1="${mid}" x2="${mid}" y1="${y0}" y2="${y1}" stroke="var(--faint)" stroke-dasharray="2 4"/>
+    <path d="${path} L${mid},${y1} L${mid},${y0} Z" fill="url(#mfv)"/>
+    <path d="${path}" fill="none" stroke="url(#mgv)" stroke-width="2" stroke-linecap="round"/>
+    ${dots.map(p => `<circle cx="${p.x}" cy="${p.y}" r="2.4" fill="var(--bg)" stroke="url(#mgv)" stroke-width="1.5"/>`).join('')}`;
+  world.append(svg);
+}
+function addHandlesV(kind, o, y1, y2, x, wid) {
+  for (const [edge, y] of [['start', y1], ['end', y2]]) {
+    if (y < -10 || y > H() + 10) continue;
+    world.append(box(el('div', 'handle v', { 'data-kind': kind, 'data-id': o.id, 'data-edge': edge }), x - 5, y - 6, wid + 10, 12));
+  }
+}
+function renderV() {
+  const w = W(), h = H(), d = detail();
+  const T0 = lifeStart(), TN = today();
+  world.replaceChildren();
+  world.style.height = h + 'px';
+  stage.scrollTop = 0;
+  layout = null;
+  const inView = (a, b) => b > -20 && a < h + 20;
+
+  const moodOn = showMood() && moodPoints().length > 1;
+  const ribX = 46, ribW = lerp(42, 16, d);
+  const moodX = ribX + ribW + 6, moodW = moodOn ? lerp(28, 22, d) : 0;
+  let x = moodX + moodW + (moodOn ? 8 : 6);
+  const lineW = lerp(3, 5, d), gap = lerp(3, 3.5, d);
+  const cols = data.lanes.map(lane => {
+    const arcs = data.arcs.filter(a => a.laneId === lane.id).sort((a, b) => toMs(a.start) - toMs(b.start));
+    const rowsEnd = [], arcRow = new Map();
+    for (const a of arcs) {
+      const s0 = toMs(a.start), e0 = endMs(a);
+      let r = rowsEnd.findIndex(v => v <= s0);
+      if (r < 0) { r = rowsEnd.length; rowsEnd.push(e0); } else rowsEnd[r] = e0;
+      arcRow.set(a.id, r);
+    }
+    const col = { lane, arcs, arcRow, evs: data.events.filter(v => v.laneId === lane.id), x };
+    x += Math.max(1, rowsEnd.length) * (lineW + gap) + lerp(3, 5, d);
+    return col;
+  });
+  const labelX = x + 8, labelW = Math.max(90, w - labelX - 10);
+
+  // titre (vue d'ensemble)
+  const heroOp = clamp01(1 - d * 4);
+  if (heroOp > 0) {
+    const hero = el('div', 'hero', { style: { opacity: heroOp } });
+    hero.append(el('h1', '', { text: 'Ma vie' }),
+      el('p', '', { text: `${yearsBetween(T0, TN)} ans · ${plural(data.eras.length, 'ère')} · ${plural(data.events.length, 'moment')}` }));
+    if (data.sample) { const cta = el('button', 'cta', { text: 'Ceci est un exemple · Créer ma frise ›' }); cta.onclick = openGuide; hero.append(cta); }
+    world.append(box(hero, 0, 6));
+  }
+
+  // bandes d'ères, grille, aujourd'hui
+  if (d > 0.01) {
+    for (const e of data.eras) {
+      const y1 = Math.max(X(toMs(e.start)), -10), y2 = Math.min(X(endMs(e)), h + 10);
+      if (y2 > y1) world.append(box(el('div', 'band', { '--h': e.hue, style: { opacity: d } }), ribX - 6, y1, w - ribX + 6, y2 - y1));
+    }
+    for (const t of ticks()) world.append(box(el('div', 'gh', { style: { opacity: d } }), ribX - 6, X(t.ms), w - ribX + 6, 1));
+    world.append(box(el('div', 'todayline', { style: { opacity: d * .6 } }), ribX - 6, X(TN), w - ribX + 6, 1.5));
+  }
+
+  // années, à gauche
+  const ty = X(TN);
+  for (const t of ticks()) {
+    const y = X(t.ms);
+    if (Math.abs(y - ty) < 18 || t.ms < T0 - YEAR / 2 || t.ms > TN + 1.4 * YEAR) continue;
+    world.append(box(el('div', 'axis-l' + (t.major ? ' major' : ''), { text: t.label }), 6, y));
+  }
+  world.append(box(el('div', 'axis-l now', { text: 'Auj.' }), 6, ty));
+
+  // le ruban des ères, debout
+  const ry1 = X(T0), ry2 = X(TN), c1 = Math.max(ry1, -40), c2 = Math.min(ry2, h + 40);
+  const rad = lerp(18, 10, d);
+  if (c2 > c1) {
+    const rib = el('div', 'ribbon');
+    box(rib, ribX, c1, ribW, c2 - c1);
+    rib.style.borderRadius = `${ry1 >= -40 ? rad : 0}px ${ry1 >= -40 ? rad : 0}px ${ry2 <= h + 40 ? rad : 0}px ${ry2 <= h + 40 ? rad : 0}px`;
+    if (!data.eras.length) rib.append(el('div', 'empty', { text: '+', 'data-kind': 'empty', 'data-id': '-' }));
+    for (const e of sortedEras()) {
+      const s0 = toMs(e.start), e0 = endMs(e);
+      const sy1 = Math.max(X(s0), c1), sy2 = Math.min(X(e0), c2);
+      if (sy2 <= sy1) continue;
+      const seg = el('div', 'seg' + (s0 <= T0 ? ' first' : '') + (isSel('era', e.id) ? ' sel' : ''), { 'data-kind': 'era', 'data-id': e.id, '--h': e.hue, title: e.title });
+      box(seg, 0, sy1 - c1, ribW, sy2 - sy1);
+      rib.append(seg);
+    }
+    world.append(rib);
+    const fy1 = ry2 + 4, fy2 = X(TN + 1.4 * YEAR);
+    if (fy2 > 0 && fy1 < h) { const fut = el('div', 'future'); box(fut, ribX, fy1, ribW, fy2 - fy1); fut.style.borderRadius = `0 0 ${rad}px ${rad}px`; world.append(fut); }
+  }
+
+  // courbe d'humeur, debout elle aussi
+  if (moodOn) moodCurveV(moodX, moodW);
+
+  // arcs (lignes) et moments (points)
+  for (const col of cols) {
+    const hue = col.lane.hue;
+    for (const a of col.arcs) {
+      const y1 = X(toMs(a.start)), y2 = X(endMs(a));
+      if (!inView(y1, y2)) continue;
+      const a1 = Math.max(y1, -40), a2 = Math.min(y2, h + 40);
+      const lx = col.x + col.arcRow.get(a.id) * (lineW + gap);
+      const n = el('div', 'arc' + (a.end ? '' : ' ongoing') + (isSel('arc', a.id) ? ' sel' : ''), { 'data-kind': 'arc', 'data-id': a.id, '--h': hue, title: a.title });
+      box(n, lx, a1, lineW, Math.max(3, a2 - a1));
+      n.style.borderRadius = lineW / 2 + 'px';
+      world.append(n);
+      if (isSel('arc', a.id) && d > 0.3) addHandlesV('arc', a, y1, y2, lx, lineW);
+    }
+    for (const v of col.evs) {
+      const y = X(toMs(v.date));
+      if (y < -10 || y > h + 10) continue;
+      const ds = lerp(6, 10, d);
+      const n = el('div', 'ev' + (isSel('event', v.id) ? ' sel' : ''), { 'data-kind': 'event', 'data-id': v.id, '--h': hue, title: v.title });
+      n.append(el('span', 'dot', { style: { width: ds + 'px', height: ds + 'px' } }));
+      world.append(box(n, col.x + lineW / 2, y));
+    }
+  }
+
+  // étiquettes : les ères de loin, les arcs et moments de près
+  const eraOp = clamp01(1 - d * 1.8);
+  if (eraOp > 0) {
+    for (const e of sortedEras()) {
+      const y1 = Math.max(X(toMs(e.start)), 0), y2 = Math.min(X(endMs(e)), h);
+      if (y2 - y1 < 22) continue;
+      const lab = el('div', 'vera', { 'data-kind': 'era', 'data-id': e.id, '--h': e.hue, style: { opacity: eraOp, width: labelW + 'px' } });
+      lab.append(el('b', '', { text: e.title || 'Sans titre' }), el('small', '', { text: `${yearOf(toMs(e.start))} – ${e.end ? yearOf(endMs(e)) : 'auj.'}` }));
+      world.append(box(lab, labelX, (y1 + y2) / 2));
+    }
+  }
+  const itemOp = clamp01((d - 0.4) * 2.5);
+  if (itemOp > 0) {
+    const items = [];
+    for (const col of cols) {
+      for (const a of col.arcs) {
+        const y1 = X(toMs(a.start)), y2 = X(endMs(a));
+        if (y2 < 30 || y1 > h) continue;
+        const y = Math.max(y1, 8);
+        if (y2 - y < 26) continue;
+        items.push({ y, kind: 'arc', o: a, hue: col.lane.hue, title: a.title || 'Sans titre', sub: `${yearOf(toMs(a.start))} – ${a.end ? yearOf(endMs(a)) : 'auj.'} · ${col.lane.name}`, hh: 34 });
+      }
+      for (const v of col.evs) {
+        const y = X(toMs(v.date));
+        if (y < -10 || y > h) continue;
+        items.push({ y, kind: 'event', o: v, hue: col.lane.hue, title: v.title || 'Sans titre', sub: fmtShort(v.date), hh: 34 });
+      }
+    }
+    items.sort((a, b) => a.y - b.y);
+    let bottom = -Infinity;
+    for (const it of items) {
+      const want = it.y - 9, py = Math.max(want, bottom + 2);
+      if (py - want > 80) continue;
+      bottom = py + it.hh;
+      const lab = el('div', 'vlab k-' + it.kind + (isSel(it.kind, it.o.id) ? ' sel' : ''), { 'data-kind': it.kind, 'data-id': it.o.id, '--h': it.hue, style: { opacity: itemOp, width: labelW + 'px' } });
+      const txt = el('span');
+      txt.append(el('b', '', { text: it.title }), el('small', '', { text: it.sub }));
+      lab.append(el('i'), txt);
+      world.append(box(lab, labelX, py));
+    }
+  }
+
+  if (sel && sel.kind === 'era') {
+    const e = find('era', sel.id);
+    if (e) addHandlesV('era', e, X(toMs(e.start)), X(endMs(e)), ribX, ribW);
+  }
+  updateChrome(d);
+}
+
 function addHandles(kind, o, x1, x2, y, hh) {
   for (const [edge, x] of [['start', x1], ['end', x2]]) {
     if (x < -10 || x > W() + 10) continue;
@@ -825,7 +1061,7 @@ function updateChrome(d) {
   const crumb = $('#crumb');
   crumb.style.opacity = d > 0.05 ? 1 : 0;
   crumb.style.pointerEvents = d > 0.05 ? 'auto' : 'none';
-  const c = T(W() / 2);
+  const c = T(AX() / 2);
   const era = data.eras.find(e => toMs(e.start) <= c && c < endMs(e));
   $('#crumbEra').textContent = era ? era.title : '';
   crumb.querySelector('.sep').style.display = era ? '' : 'none';
@@ -834,14 +1070,14 @@ function updateChrome(d) {
     const a = Math.log(maxMpp()), b = Math.log(minMpp());
     z.value = Math.round(1000 * (Math.log(view.mpp) - a) / (b - a));
   }
-  const span = W() * view.mpp / YEAR;
+  const span = AX() * view.mpp / YEAR;
   $('#zlabel').textContent = d < 0.02 ? 'Vie entière' : span >= 1.5 ? `${Math.round(span)} ans visibles` : `${Math.max(1, Math.round(span * 12))} mois visibles`;
 }
 
 /* ================= interactions sur la frise ================= */
-const sx = e => e.clientX - stage.getBoundingClientRect().left;
+const sx = e => { const r = stage.getBoundingClientRect(); return isV ? e.clientY - r.top : e.clientX - r.left; };
 function laneAt(clientY) {
-  if (!layout) return null;
+  if (!layout || isV) return null;
   const yy = clientY - stage.getBoundingClientRect().top + stage.scrollTop;
   const L = layout.lanes.find(L => yy >= L.top + layout.off && yy < L.top + layout.off + L.h);
   return L && L.lane.id;
@@ -850,7 +1086,7 @@ function laneAt(clientY) {
 /* Pincement à deux doigts (iPhone, iPad, trackpad tactile) */
 const pointers = new Map();
 const pdist = () => { const [a, b] = [...pointers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
-const pmid = () => { const [a, b] = [...pointers.values()]; return (a.x + b.x) / 2 - stage.getBoundingClientRect().left; };
+const pmid = () => { const [a, b] = [...pointers.values()], r = stage.getBoundingClientRect(); return isV ? (a.y + b.y) / 2 - r.top : (a.x + b.x) / 2 - r.left; };
 document.addEventListener('gesturestart', e => e.preventDefault());
 
 stage.addEventListener('pointerdown', e => {
@@ -928,6 +1164,12 @@ stage.addEventListener('pointerup', endDrag);
 stage.addEventListener('pointercancel', endDrag);
 stage.addEventListener('dblclick', e => { if (!e.target.closest('[data-kind]')) zoomAt(sx(e), 1 / 2.4, true); });
 stage.addEventListener('wheel', e => {
+  if (isV) {
+    e.preventDefault(); stopAnim();
+    if (e.ctrlKey || e.metaKey) zoomAt(sx(e), Math.exp(e.deltaY * 0.012));
+    else { view.start += e.deltaY * view.mpp; render(); }
+    return;
+  }
   const horiz = Math.abs(e.deltaX) > Math.abs(e.deltaY);
   if (horiz && !e.ctrlKey) { e.preventDefault(); stopAnim(); view.start += e.deltaX * view.mpp; render(); return; }
   const overflows = stage.scrollHeight > stage.clientHeight + 2;
@@ -949,7 +1191,7 @@ function revealEvent(o) { select('event', o.id); const t = toMs(o.date); focusRa
 /* ================= création ================= */
 function createItem(kind) {
   closePops();
-  const center = T(W() / 2 - ((cardOpen() && W() > 700) ? 200 : 0));
+  const center = T(AX() / 2 - ((!isV && cardOpen() && W() > 700) ? 200 : 0));
   let o, a, b;
   if (kind === 'era') {
     const s = snapMonth(Math.max(lifeStart(), center - YEAR)), e = addMonths(s, 24);
@@ -1471,7 +1713,7 @@ function finishGuide() {
   save(); sel = null; card.classList.remove('open');
   closeGuide();
   const ov = overviewView();
-  view.mpp = ov.mpp / 8; view.start = toMs(birth) - W() * 0.1 * view.mpp;
+  view.mpp = ov.mpp / 8; view.start = toMs(birth) - (isV ? V_TOP : W() * 0.1) * view.mpp;
   render();
   setTimeout(() => animateTo(ov, 1600), 300);
 }
@@ -1488,13 +1730,13 @@ $('#menuBtn').onclick = e => {
 };
 document.addEventListener('pointerdown', e => { if (!e.target.closest('.pop, #addBtn, #menuBtn')) closePops(); });
 
-$('#zin').onclick = () => zoomAt(W() / 2, 1 / 1.8, true);
-$('#zout').onclick = () => zoomAt(W() / 2, 1.8, true);
+$('#zin').onclick = () => zoomAt(AX() / 2, 1 / 1.8, true);
+$('#zout').onclick = () => zoomAt(AX() / 2, 1.8, true);
 $('#overview').onclick = goOverview;
 $('#home').onclick = goOverview;
 $('#zoom').oninput = e => {
   const a = Math.log(maxMpp()), b = Math.log(minMpp());
-  zoomAt(W() / 2, Math.exp(lerp(a, b, e.target.value / 1000)) / view.mpp);
+  zoomAt(AX() / 2, Math.exp(lerp(a, b, e.target.value / 1000)) / view.mpp);
 };
 $('#birth').onchange = e => { if (e.target.value) { data.birth = e.target.value; changed(); goOverview(); } };
 $('#moodToggle').onchange = e => { data.showMood = e.target.checked; save(); render(); };
@@ -1529,8 +1771,8 @@ document.addEventListener('keydown', e => {
     return goOverview();
   }
   if (typing || e.metaKey || e.ctrlKey) return;
-  if (e.key === '+' || e.key === '=') zoomAt(W() / 2, 1 / 1.8, true);
-  else if (e.key === '-') zoomAt(W() / 2, 1.8, true);
+  if (e.key === '+' || e.key === '=') zoomAt(AX() / 2, 1 / 1.8, true);
+  else if (e.key === '-') zoomAt(AX() / 2, 1.8, true);
   else if (e.key === '0') goOverview();
   else if (e.key === 'r' || e.key === 'R') openReader(sel && sel.kind === 'era' ? sel.id : null);
   else if ((e.key === 'Backspace' || e.key === 'Delete') && sel && sel.kind !== 'lane') {
@@ -1538,11 +1780,22 @@ document.addEventListener('keydown', e => {
   }
 });
 
-let lastW = 0;
+/* Quand on tourne le téléphone, la frise pivote : on garde le même moment au centre
+   et la même durée visible, avec un fondu. */
+let lastW = 0, lastV = null, lastLen = 0;
 new ResizeObserver(() => {
-  if (lastW && detail() < 0.01) Object.assign(view, overviewView());
-  lastW = W(); render();
+  const nv = isVertical();
+  if (lastV !== null && nv !== lastV) {
+    const wasOverview = detail() < 0.01;
+    const span = (lastLen || AX()) * view.mpp, c = view.start + span / 2;
+    isV = nv;
+    if (wasOverview) Object.assign(view, overviewView());
+    else { view.mpp = clampMpp(span / AX()); view.start = c - AX() / 2 * view.mpp; }
+    world.animate([{ opacity: 0, transform: 'scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.2,.9,.25,1)' });
+  } else if (lastW && detail() < 0.01) Object.assign(view, overviewView());
+  lastV = nv; lastW = W(); render(); lastLen = AX();
 }).observe(stage);
+isV = isVertical();
 Object.assign(view, overviewView());
 render();
 
