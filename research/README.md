@@ -14,7 +14,7 @@ Ce dossier remplace les opinions par des preuves. Tout ce qui ne demande pas de 
 **Résultats clés**
 - Lighthouse : **100 / 100 / 100 / 100** sur mobile et ordinateur.
 - axe : **0 violation** WCAG 2.2 AA sur 12 écrans (6 écrans × ordinateur et iPhone).
-- **36 tests automatiques** sur le moteur de Safari, dont 1 000 manipulations aléatoires sans perte de données.
+- **36 tests automatiques** (35 sur le moteur de Safari, 1 sur Chromium pour le hors ligne), dont 1 000 manipulations aléatoires sans perte de données.
 - Concurrents : on abandonne d'abord pour le **prix** (36 %), la **perte de données** (22 %), les **mises à jour
   qui cassent** (19 %) et l'**IA imposée** (9 %).
 
