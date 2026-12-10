@@ -22,11 +22,11 @@
 :root{
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",Inter,"Helvetica Neue",Arial,sans-serif;
   --serif:ui-serif,"New York","Iowan Old Style",Georgia,serif;
-  --bg:#f5f5f7; --surface:#fff; --ink:#1d1d1f; --muted:#86868b; --faint:#c7c7cc; --hair:rgba(0,0,0,.07);
+  --bg:#f5f5f7; --surface:#fff; --ink:#1d1d1f; --muted:#6e6e73; --faint:#c7c7cc; --hair:rgba(0,0,0,.07);
   --empty:rgba(0,0,0,.05);
   --glass:rgba(255,255,255,.74); --glass-b:rgba(0,0,0,.06);
   --shadow:0 18px 50px rgba(0,0,0,.12),0 2px 8px rgba(0,0,0,.05);
-  --field:rgba(118,118,128,.12); --accent:#0071e3; --danger:#e5484d;
+  --field:rgba(118,118,128,.12); --accent:#0066cc; --accent-bg:#0066cc; --danger:#d70015;
   --es:64%; --el1:80%; --el2:70%; --eink:19%;
   --as:52%; --al:55%; --band:.13;
   --mood-hi:hsl(38 95% 55%); --mood-lo:hsl(222 70% 62%);
@@ -37,7 +37,7 @@
     --empty:rgba(255,255,255,.07);
     --glass:rgba(30,30,32,.74); --glass-b:rgba(255,255,255,.08);
     --shadow:0 18px 50px rgba(0,0,0,.6);
-    --field:rgba(118,118,128,.24); --accent:#0a84ff;
+    --field:rgba(118,118,128,.24); --accent:#0a84ff; --accent-bg:#0062d1;
     --es:44%; --el1:50%; --el2:40%; --eink:97%;
     --as:46%; --al:52%; --band:.16;
   }
@@ -47,7 +47,7 @@
   --empty:rgba(255,255,255,.07);
   --glass:rgba(30,30,32,.74); --glass-b:rgba(255,255,255,.08);
   --shadow:0 18px 50px rgba(0,0,0,.6);
-  --field:rgba(118,118,128,.24); --accent:#0a84ff;
+  --field:rgba(118,118,128,.24); --accent:#0a84ff; --accent-bg:#0062d1;
   --es:44%; --el1:50%; --el2:40%; --eink:97%;
   --as:46%; --al:52%; --band:.16;
 }
@@ -184,13 +184,13 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 .chip.on{background:var(--ink);color:var(--bg)}
 .chip.add{padding:6px 12px;color:var(--muted)}
 .moods{display:flex;gap:3px;background:var(--field);border-radius:12px;padding:3px}
-.moods button{flex:1;padding:7px 2px 6px;border-radius:9px;font-size:11.5px;color:var(--muted);font-weight:500;display:flex;flex-direction:column;align-items:center;gap:4px;white-space:nowrap}
+.moods button{flex:1;padding:7px 2px 6px;border-radius:9px;font-size:11.5px;color:var(--ink);font-weight:500;display:flex;flex-direction:column;align-items:center;gap:4px;white-space:nowrap}
 .moods button i{width:10px;height:10px;border-radius:50%;background:var(--mc)}
 .moods button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
 .c-note{width:100%;min-height:130px;border:0;border-radius:14px;background:var(--field);padding:12px 14px;resize:vertical;outline:none;line-height:1.5;font-size:15px}
 .c-foot{display:flex;justify-content:space-between;align-items:center;margin-top:18px}
 .c-del{color:var(--danger);font-weight:500;padding:8px 4px}
-.c-done{background:var(--accent);color:#fff;font-weight:600;border-radius:99px;padding:8px 20px}
+.c-done{background:var(--accent-bg);color:#fff;font-weight:600;border-radius:99px;padding:8px 20px}
 
 /* ---------- mode relire ---------- */
 .reader{position:fixed;inset:0;z-index:50;background:var(--bg);opacity:0;pointer-events:none;transition:opacity .4s;overflow:hidden}
@@ -319,8 +319,8 @@ body.vmode .crumb #home,body.vmode .crumb .sep{display:none!important}
 .p-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .p-acts:empty{display:none}
 .p-act{padding:7px 14px;border-radius:99px;background:var(--field);font-weight:600;font-size:13px}
-.p-act.primary{background:var(--accent);color:#fff}
-.p-mood{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:52px;padding:7px 2px;border-radius:12px;background:var(--field);font-size:11px;font-weight:500;color:var(--muted)}
+.p-act.primary{background:var(--accent-bg);color:#fff}
+.p-mood{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:52px;padding:7px 2px;border-radius:12px;background:var(--field);font-size:11px;font-weight:500;color:var(--ink)}
 .p-mood i{width:12px;height:12px;border-radius:50%;background:var(--mc)}
 .p-mood:hover{color:var(--ink)}
 .g-pepin{display:flex;align-items:center;gap:12px;margin:0 0 22px}
@@ -393,9 +393,10 @@ body.vmode .crumb #home,body.vmode .crumb .sep{display:none!important}
 </div>
 
 <div class="pop glass" id="menuPop">
-  <div class="mrow"><span>Naissance</span><span class="pill"><input type="date" id="birth"></span></div>
+  <label class="mrow" for="birth"><span>Naissance</span><span class="pill"><input type="date" id="birth"></span></label>
   <label class="mrow"><span>Orientation automatique<small style="display:block;color:var(--muted);font-size:12px">Verticale en portrait, horizontale sinon</small></span><span class="switch"><input type="checkbox" id="orientAuto"><span></span></span></label>
   <label class="mrow"><span>Courbe d’humeur</span><span class="switch"><input type="checkbox" id="moodToggle"><span></span></span></label>
+  <label class="mrow"><span>Statistiques anonymes<small style="display:block;color:var(--muted);font-size:12px">Aucun contenu de ta frise, jamais</small></span><span class="switch"><input type="checkbox" id="statsToggle"><span></span></span></label>
   <div class="mh"></div>
   <button class="pi" id="poster"><span><b>Partager ma frise</b><small>Une belle image de ta vie, prête à envoyer</small></span></button>
   <button class="pi" id="export"><span><b>Exporter ma frise</b><small>Un fichier à garder en sécurité</small></span></button>
@@ -416,13 +417,13 @@ body.vmode .crumb #home,body.vmode .crumb .sep{display:none!important}
   <button class="p-body" id="pBody" aria-label="Pépin, ton guide : voir un conseil"><i class="p-badge" id="pBadge"></i></button>
 </div>
 
-<div class="toast glass" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastAct"></button></div>
+<div class="toast glass" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastAct" hidden></button></div>
 
 <div class="reader" id="reader">
   <div class="r-bg" id="rBg"></div>
   <div class="r-prog" id="rProg"></div>
   <button class="iconbtn r-close" id="rClose" aria-label="Fermer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  <div class="r-slide" id="rSlide"></div>
+  <div class="r-slide" id="rSlide" tabindex="0" role="region" aria-label="Chapitre"></div>
   <div class="r-nav glass">
     <button class="iconbtn" id="rPrev" aria-label="Précédent"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <span class="r-count" id="rCount"></span>
@@ -594,7 +595,7 @@ function sanitize(d) {
   out.lanes = arr('lanes').map(l => ({ id: str(l.id) || uid(), name: str(l.name), hue: hue(l.hue, 22) }));
   if (!out.lanes.length) out.lanes = defaultLanes();
   const ids = new Set(out.lanes.map(l => l.id)), lane = id => ids.has(id) ? id : out.lanes[0].id;
-  const span = (o, x) => { o.start = x.start; o.end = isoOk(x.end) ? (x.end < x.start ? x.start : x.end) : null; return o; };
+  const span = (o, x) => { o.start = x.start; o.end = isoOk(x.end) ? (x.end < x.start ? x.start : x.end) : null; if (!o.end && isoOk(x._end)) o._end = x._end; return o; };
   out.eras = arr('eras').filter(e => isoOk(e.start)).map(e => mood(span({ id: str(e.id) || uid(), title: str(e.title), note: str(e.note), hue: hue(e.hue, 205) }, e), e.mood));
   out.arcs = arr('arcs').filter(a => isoOk(a.start)).map(a => span({ id: str(a.id) || uid(), laneId: lane(a.laneId), title: str(a.title), note: str(a.note) }, a));
   out.events = arr('events').filter(v => isoOk(v.date)).map(v => mood({ id: str(v.id) || uid(), laneId: lane(v.laneId), title: str(v.title), date: v.date, note: str(v.note) }, v.mood));
@@ -617,6 +618,7 @@ function save(force) {
   catch (e) { if (saveOk) { saveOk = false; setTimeout(() => pepinSay('Oups, je n’arrive plus à enregistrer sur cet appareil. Exporte ta frise pour ne rien perdre.', 'sad', [['Exporter', exportData]]), 0); } }
 }
 function undo() {
+  if (undoStack.length) track('Annulation');
   if (!undoStack.length) return toast('Rien à annuler');
   const prev = undoStack.pop();
   data = JSON.parse(prev); lastSnap = prev; lastPush = 0;
@@ -951,7 +953,7 @@ function render() {
   }
 
   const hintOp = clamp01(1 - d * 3);
-  if (hintOp > 0 && data.eras.length) world.append(box(el('div', 'ohint', { text: 'Clique sur une ère pour y entrer · pince ou fais défiler pour zoomer', style: { opacity: hintOp * .9 } }), 0, Y(lanesBottom + 26)));
+  if (hintOp > 0 && data.eras.length) world.append(box(el('div', 'ohint', { text: 'Clique sur une ère pour y entrer · pince ou fais défiler pour zoomer', style: { opacity: hintOp } }), 0, Y(lanesBottom + 26)));
 
   updateChrome(d);
 }
@@ -1290,6 +1292,7 @@ function revealEvent(o) { select('event', o.id); const t = toMs(o.date); focusRa
 /* ================= création ================= */
 function createItem(kind) {
   closePops();
+  track('Élément créé', { type: kind });
   const center = T(AX() / 2 - ((!isV && cardOpen() && W() > 700) ? 200 : 0));
   let o, a, b;
   if (kind === 'era') {
@@ -1405,8 +1408,8 @@ function datePill(o, key) {
   w.dataset.bind = key;
   return w;
 }
-function toggle(checked, onChange) {
-  const s = el('label', 'switch'); const i = el('input', '', { type: 'checkbox' }); i.checked = checked;
+function toggle(checked, onChange, label) {
+  const s = el('span', 'switch'); const i = el('input', '', { type: 'checkbox', 'aria-label': label || '' }); i.checked = checked;
   i.onchange = () => onChange(i.checked);
   s.append(i, el('span')); return s;
 }
@@ -1426,7 +1429,7 @@ function moodPicker(o) {
     b.append(el('i'), document.createTextNode(m.label));
     b.onclick = () => {
       o.mood = o.mood === m.v ? undefined : m.v;
-      if (o.mood === undefined) delete o.mood;
+      if (o.mood === undefined) delete o.mood; else track('Humeur donnée', { type: sel ? sel.kind : '?', via: 'carte' });
       w.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b && o.mood === m.v));
       changed();
     };
@@ -1502,7 +1505,7 @@ function openCard(focus) {
     } else {
       dates.append(datePill(o, 'start'), el('span', 'arrow', { text: '→' }), datePill(o, 'end'));
       const tg = el('label', 'c-toggle');
-      tg.append(el('span', '', { text: 'Toujours en cours' }), toggle(!o.end, on => { setOngoing(o, on); changed(); }));
+      tg.append(el('span', '', { text: 'Toujours en cours' }), toggle(!o.end, on => { setOngoing(o, on); changed(); }, 'Toujours en cours'));
       card.append(dates, el('div', 'c-meta'), tg);
     }
     if (k === 'era' || k === 'event') card.append(section('Humeur', moodPicker(o)));
@@ -1563,6 +1566,7 @@ function onThisDay() {
 const reader = $('#reader');
 let rSlides = [], rIdx = 0;
 function openReader(startEraId) {
+  track('Relire ouvert', { eres: data.eras.length });
   closePops(); if (window.pepinReady) pepinHide();
   rSlides = [{ k: 'intro' }, ...sortedEras().map((e, i) => ({ k: 'era', e, i })), { k: 'outro' }];
   rIdx = startEraId ? Math.max(0, rSlides.findIndex(s => s.e && s.e.id === startEraId)) : 0;
@@ -1655,7 +1659,7 @@ function openGuide() {
   guideEl.classList.add('open');
   drawGuide();
 }
-function closeGuide() { guideEl.classList.remove('open'); }
+function closeGuide(done) { if (!done && G) track('Mise en route : abandonnée', { etape: `${G.step + 1}-${STEPS[G.step].id}` }); guideEl.classList.remove('open'); }
 
 const yearToISO = (y, birth) => (birth && +y === +birth.slice(0, 4)) ? birth : `${y}-01-01`;
 function rowsToArcs(list, laneId, birth) {
@@ -1728,6 +1732,7 @@ const STEPS = [
 
 function drawGuide() {
   const st = STEPS[G.step];
+  track('Mise en route : étape', { etape: `${G.step + 1}-${st.id}` });
   $('#gProg').replaceChildren(...STEPS.slice(1).map((_, i) => el('i', i < G.step ? 'on' : '')));
   $('#gBack').style.visibility = G.step > 0 ? 'visible' : 'hidden';
   $('#gSkip').style.display = st.skip ? '' : 'none';
@@ -1788,7 +1793,7 @@ function guideNext() {
 $('#gNext').onclick = guideNext;
 $('#gSkip').onclick = guideNext;
 $('#gBack').onclick = () => { if (G.step > 0) { G.step--; drawGuide(); } };
-$('#gClose').onclick = closeGuide;
+$('#gClose').onclick = () => closeGuide();
 
 function finishGuide() {
   const lanes = defaultLanes(), [lm, lp, lw, la] = lanes;
@@ -1803,7 +1808,8 @@ function finishGuide() {
     ],
   };
   save(true); sel = null; card.classList.remove('open');
-  closeGuide();
+  track('Mise en route : terminée', { eres: data.eras.length, arcs: data.arcs.length, moments: data.events.length, humeurs: data.eras.filter(e => e.mood != null).length });
+  closeGuide(true);
   setTimeout(() => pepinSay('Et voilà ta vie ! Touche un chapitre pour y entrer, ou ajoute des moments qui comptent.', 'happy', [['Ajouter un moment', () => createItem('event')], ['Plus tard', null]]), 2200);
   const ov = overviewView();
   view.mpp = ov.mpp / 8; view.start = toMs(birth) - (isV ? V_TOP : W() * 0.1) * view.mpp;
@@ -1839,6 +1845,7 @@ function exportData() {
   const a = el('a', '', { href: URL.createObjectURL(new Blob([JSON.stringify(clean, null, 2)], { type: 'application/json' })), download: `ma-frise-${toISO(today())}.json` });
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   pState.exportAt = toISO(today()); pSave();
+  track('Sauvegarde exportée', { elements: data.eras.length + data.arcs.length + data.events.length });
   toast('Sauvegarde enregistrée dans tes téléchargements');
 }
 $('#export').onclick = exportData;
@@ -1846,7 +1853,7 @@ $('#poster').onclick = makePoster;
 $('#import').onclick = () => { closePops(); $('#file').click(); };
 $('#file').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
-  try { const d = sanitize(JSON.parse(await f.text())); if (!d) throw 0; data = d; sel = null; card.classList.remove('open'); save(true); Object.assign(view, overviewView()); render(); toast('Frise importée', 'Annuler', undo); }
+  try { const d = sanitize(JSON.parse(await f.text())); if (!d) throw 0; data = d; sel = null; card.classList.remove('open'); save(true); Object.assign(view, overviewView()); render(); toast('Frise importée', 'Annuler', undo); track('Frise importée'); }
   catch (_) { alert('Ce fichier ne ressemble pas à une frise exportée.'); }
   e.target.value = '';
 };
@@ -1906,6 +1913,7 @@ function setOrientPref(pref) {
   $('#orientAuto').checked = pref === 'auto';
 }
 function toggleOrientation() {
+  track('Orientation changée', { vers: isV ? 'horizontale' : 'verticale' });
   setOrientPref(isV ? 'h' : 'v');
   toast(isV ? 'Frise verticale' : 'Frise horizontale', 'Automatique', () => { setOrientPref('auto'); toast('Orientation automatique'); });
 }
@@ -1983,6 +1991,7 @@ function monthToReview() {
   return null;
 }
 function checkin(v, mm) {
+  track('Bilan du mois', { humeur: v });
   const key = `${mm.y}-${String(mm.m + 1).padStart(2, '0')}`;
   const end = Math.min(today(), Date.UTC(mm.y, mm.m + 1, 0));
   const o = { id: uid(), laneId: data.lanes[0].id, title: `Bilan de ${MONTHS_L[mm.m]}`, date: toISO(end), mood: v, note: '' };
@@ -2023,19 +2032,21 @@ function pepinTips() {
 let pCur = null;
 const pepinOpen = () => pepinEl.classList.contains('talk');
 function pepinBadge() { $('#pBadge').style.display = !pepinOpen() && pepinTips().some(t => t.p >= 40) ? 'block' : 'none'; }
+const tipKind = id => String(id).replace(/^once:/, '').split(':')[0];
 function pepinShow(tip) {
   pCur = tip;
+  if (tip.id !== 'say') track('Pépin', { conseil: tipKind(tip.id), action: 'vu' });
   $('#pText').textContent = tip.text;
   const acts = $('#pActs'); acts.replaceChildren();
   if (tip.moods) for (const m of MOODS) {
     const b = el('button', 'p-mood', { type: 'button', '--mc': m.c, 'aria-label': m.label });
     b.append(el('i'), el('span', '', { text: m.label }));
-    b.onclick = () => { dismiss(tip.id); pepinHide(); tip.moods(m.v); };
+    b.onclick = () => { track('Pépin', { conseil: tipKind(tip.id), action: 'accepté' }); track('Humeur donnée', { type: tipKind(tip.id), via: 'pépin' }); dismiss(tip.id); pepinHide(); tip.moods(m.v); };
     acts.append(b);
   }
   (tip.acts || []).forEach(([label, fn], i) => {
     const b = el('button', 'p-act' + (i === 0 ? ' primary' : ''), { type: 'button', text: label });
-    b.onclick = () => { dismiss(tip.id); pepinHide(); if (fn) fn(); };
+    b.onclick = () => { if (tip.id !== 'say') track('Pépin', { conseil: tipKind(tip.id), action: fn ? 'accepté' : 'ignoré' }); dismiss(tip.id); pepinHide(); if (fn) fn(); };
     acts.append(b);
   });
   setFace(tip.face || 'smile');
@@ -2050,7 +2061,7 @@ $('#pBody').onclick = () => {
   if (tips.length && tips[0].id !== 'gestures') pepinShow(tips[0]);
   else pepinSay(CHEERS[Math.floor(Math.random() * CHEERS.length)], 'happy', [['Merci Pépin', null]]);
 };
-$('#pClose').onclick = () => { if (pCur) dismiss(pCur.id); pepinHide(); };
+$('#pClose').onclick = () => { if (pCur && pCur.id !== 'say') track('Pépin', { conseil: tipKind(pCur.id), action: 'fermé' }); if (pCur) dismiss(pCur.id); pepinHide(); };
 let pTimer = 0;
 function pepinSoon() { clearTimeout(pTimer); pTimer = setTimeout(pepinBadge, 600); }
 // Au démarrage, un seul conseil spontané par jour, et seulement s'il est vraiment utile.
@@ -2111,11 +2122,12 @@ async function makePoster() {
   const blob = await new Promise(r => c.toBlob(r, 'image/png'));
   const file = new File([blob], 'ma-frise.png', { type: 'image/png' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: 'Ma frise' }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    try { await navigator.share({ files: [file], title: 'Ma frise' }); track('Affiche partagée', { mode: 'partage' }); return; } catch (e) { if (e.name === 'AbortError') return; }
   }
   const a = el('a', '', { href: URL.createObjectURL(blob), download: 'ma-frise.png' });
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1500);
   toast('Image enregistrée dans tes téléchargements');
+  track('Affiche partagée', { mode: 'téléchargement' });
 }
 
 /* ================= message en bas ================= */
@@ -2123,7 +2135,7 @@ let toastT = 0;
 function toast(msg, label, fn) {
   const t = $('#toast'), b = $('#toastAct');
   $('#toastMsg').textContent = msg;
-  b.style.display = label ? '' : 'none'; b.textContent = label || '';
+  b.hidden = !label; b.textContent = label || '';
   b.onclick = () => { t.classList.remove('open'); if (fn) fn(); };
   t.classList.add('open'); clearTimeout(toastT);
   toastT = setTimeout(() => t.classList.remove('open'), label ? 6500 : 2600);
@@ -2132,6 +2144,41 @@ function toast(msg, label, fn) {
 /* Demande au navigateur de ne pas effacer les données de Frise (Safari peut le faire au bout de 7 jours). */
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 if (standalone) document.documentElement.classList.add('standalone');
+
+/* ================= mesure d'audience =================
+   But : savoir si les gens reviennent (indicateur clé : retour spontané à 30 jours) et où ils décrochent.
+   - Aucune donnée personnelle : jamais de titre, de note, de date de ta vie. Seulement des noms
+     d'événements et des chiffres (jours depuis la 1re ouverture, nombre d'ères…).
+   - Aucun cookie ; refus possible dans le menu (« Statistiques anonymes »).
+   - Rien n'est envoyé tant que ANALYTICS.domain est vide. Une fois un site Plausible (hébergé en UE)
+     créé, il suffit d'y mettre le nom de domaine. Les événements sont aussi gardés sur l'appareil
+     (300 derniers) pour vérification : window.friseMetrics(). */
+const ANALYTICS = { domain: '', endpoint: 'https://plausible.io/api/event' };
+const MKEY = 'frise.metrics';
+let metrics = { first: '', lastOpen: '', optOut: false, log: [] };
+try { Object.assign(metrics, JSON.parse(localStorage.getItem(MKEY)) || {}); } catch (e) {}
+if (!metrics.first) metrics.first = toISO(today());
+const saveMetrics = () => { try { localStorage.setItem(MKEY, JSON.stringify(metrics)); } catch (e) {} };
+const dayN = () => Math.max(0, Math.round((today() - toMs(metrics.first)) / DAY));
+const bucket = n => n === 0 ? 'J0' : n === 1 ? 'J1' : n <= 7 ? 'J2-7' : n <= 30 ? 'J8-30' : 'J31+';
+function track(name, props = {}) {
+  if (metrics.optOut) return;
+  const p = { ...props, jour: bucket(dayN()), app: standalone ? 'installée' : 'navigateur', frise: isV ? 'verticale' : 'horizontale', exemple: data.sample ? 'oui' : 'non' };
+  metrics.log.push({ t: new Date().toISOString(), name, props: p });
+  if (metrics.log.length > 300) metrics.log.splice(0, metrics.log.length - 300);
+  saveMetrics();
+  if (!ANALYTICS.domain || navigator.onLine === false) return;
+  const body = JSON.stringify({ name, url: location.origin + location.pathname, domain: ANALYTICS.domain, props: Object.fromEntries(Object.entries(p).map(([k, v]) => [k, String(v)])) });
+  try { if (!(navigator.sendBeacon && navigator.sendBeacon(ANALYTICS.endpoint, new Blob([body], { type: 'text/plain' })))) fetch(ANALYTICS.endpoint, { method: 'POST', body, keepalive: true }).catch(() => {}); } catch (e) {}
+}
+window.friseMetrics = () => metrics.log;
+// Une « ouverture » par jour : c'est elle qui permet de calculer les retours à 1, 7 et 30 jours.
+if (metrics.lastOpen !== toISO(today())) {
+  metrics.lastOpen = toISO(today()); saveMetrics();
+  track('Ouverture', { eres: data.eras.length, moments: data.events.length });
+}
+$('#statsToggle').checked = !metrics.optOut;
+$('#statsToggle').onchange = e => { metrics.optOut = !e.target.checked; if (metrics.optOut) metrics.log = []; saveMetrics(); toast(metrics.optOut ? 'Statistiques désactivées' : 'Statistiques anonymes activées'); };
 
 if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>

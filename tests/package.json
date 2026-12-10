@@ -1,0 +1,14 @@
+{
+  "name": "frise-tests",
+  "private": true,
+  "description": "Tests automatiques et audits de Frise",
+  "scripts": {
+    "test": "playwright test",
+    "lighthouse": "node lighthouse.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.0",
+    "@playwright/test": "^1.50.0",
+    "lighthouse": "^12.3.0"
+  }
+}

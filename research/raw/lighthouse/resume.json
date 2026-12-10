@@ -1,0 +1,48 @@
+{
+ "mobile": {
+  "scores": {
+   "performance": 100,
+   "accessibility": 100,
+   "best-practices": 100,
+   "seo": 100
+  },
+  "mesures": {
+   "first-contentful-paint": "1.2 s",
+   "largest-contentful-paint": "1.5 s",
+   "total-blocking-time": "0 ms",
+   "cumulative-layout-shift": "0",
+   "speed-index": "1.2 s",
+   "interactive": "1.5 s"
+  },
+  "a_corriger": [
+   "unminified-javascript — Minify JavaScript (Est savings of 21 KiB)",
+   "unused-css-rules — Reduce unused CSS (Est savings of 14 KiB)",
+   "unused-javascript — Reduce unused JavaScript (Est savings of 50 KiB)",
+   "uses-text-compression — Enable text compression (Est savings of 91 KiB)",
+   "document-latency-insight — Document request latency (Est savings of 86 KiB)"
+  ]
+ },
+ "ordinateur": {
+  "scores": {
+   "performance": 100,
+   "accessibility": 100,
+   "best-practices": 100,
+   "seo": 100
+  },
+  "mesures": {
+   "first-contentful-paint": "0.3 s",
+   "largest-contentful-paint": "0.4 s",
+   "total-blocking-time": "0 ms",
+   "cumulative-layout-shift": "0",
+   "speed-index": "0.3 s",
+   "interactive": "0.4 s"
+  },
+  "a_corriger": [
+   "unminified-javascript — Minify JavaScript (Est savings of 21 KiB)",
+   "unused-css-rules — Reduce unused CSS (Est savings of 15 KiB)",
+   "unused-javascript — Reduce unused JavaScript (Est savings of 57 KiB)",
+   "uses-text-compression — Enable text compression (Est savings of 91 KiB)",
+   "document-latency-insight — Document request latency (Est savings of 86 KiB)"
+  ]
+ }
+}
