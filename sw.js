@@ -1,6 +1,6 @@
 // Frise — service worker : réseau d'abord, cache en secours (l'app marche hors ligne
 // après une première ouverture, et récupère toujours la dernière version quand il y a du réseau).
-const CACHE = 'frise-v1';
+const CACHE = 'frise-v2';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -18,8 +18,10 @@ self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   const cacheable = url.origin === location.origin || url.hostname.endsWith('fonts.googleapis.com') || url.hostname.endsWith('fonts.gstatic.com');
   if (!cacheable) return;
+  // Les fichiers de l'app sont revalidés à chaque fois (« no-cache ») pour toujours avoir la dernière version.
+  const req = url.origin === location.origin ? new Request(e.request, { cache: 'no-cache' }) : e.request;
   e.respondWith(
-    fetch(e.request)
+    fetch(req)
       .then(res => {
         if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
         return res;
