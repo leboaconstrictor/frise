@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Frise</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -13,8 +13,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="description" content="Frise : ta vie en ères, arcs et moments. Une autre façon de tenir un journal, privée et belle.">
+<meta property="og:title" content="Frise — ma vie en chapitres">
+<meta property="og:description" content="Ta vie en ères, arcs et moments, sur une frise. Privée : tout reste sur ton téléphone.">
+<meta property="og:image" content="icons/icon-1024.png">
+<meta property="og:type" content="website">
 <style>
 :root{
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",Inter,"Helvetica Neue",Arial,sans-serif;
@@ -189,16 +192,6 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 .c-del{color:var(--danger);font-weight:500;padding:8px 4px}
 .c-done{background:var(--accent);color:#fff;font-weight:600;border-radius:99px;padding:8px 20px}
 
-/* ---------- ce jour-là ---------- */
-.otd{position:fixed;top:66px;left:16px;width:316px;border-radius:20px;padding:14px 16px 12px;z-index:22;opacity:0;transform:translateY(-10px);pointer-events:none;transition:opacity .4s,transform .5s cubic-bezier(.2,.9,.25,1)}
-.otd.open{opacity:1;transform:none;pointer-events:auto}
-.otd .k{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accent)}
-.otd h3{margin:6px 0 2px;font-size:19px;letter-spacing:-.02em;padding-right:24px}
-.otd p{margin:0;color:var(--muted);font-size:13px}
-.otd .acts{display:flex;gap:16px;margin-top:10px}
-.otd .acts button{color:var(--accent);font-weight:600;font-size:14px}
-.otd .c-close{position:absolute;top:10px;right:10px;width:24px;height:24px}
-
 /* ---------- mode relire ---------- */
 .reader{position:fixed;inset:0;z-index:50;background:var(--bg);opacity:0;pointer-events:none;transition:opacity .4s;overflow:hidden}
 .reader.open{opacity:1;pointer-events:auto}
@@ -302,6 +295,46 @@ body.vmode .crumb #home,body.vmode .crumb .sep{display:none!important}
 .vlab small{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vlab.sel b{color:var(--accent)}
 
+/* ---------- Pépin, la mascotte ---------- */
+.pepin{position:fixed;left:20px;bottom:calc(22px + env(safe-area-inset-bottom));z-index:24;--p1:hsl(var(--ph) 88% 70%);--p2:hsl(calc(var(--ph) + 24) 80% 56%);--ph:38;transition:opacity .25s}
+.p-body{position:relative;width:60px;height:60px;display:block;filter:drop-shadow(0 6px 14px rgba(0,0,0,.14))}
+.p-body svg{width:100%;height:100%;overflow:visible}
+.p-body:active{transform:scale(.94)}
+.p-bob{animation:pbob 2.8s ease-in-out infinite;transform-origin:32px 54px}
+@keyframes pbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+.p-eyes{animation:pblink 4.6s infinite;transform-origin:32px 29px;transform-box:view-box}
+@keyframes pblink{0%,93%,100%{transform:scaleY(1)}95.5%{transform:scaleY(.12)}}
+.p-shadow{animation:pshadow 2.8s ease-in-out infinite;transform-origin:32px 58px;transform-box:view-box}
+@keyframes pshadow{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.86)}}
+.pepin.hop .p-bob{animation:phop .55s cubic-bezier(.3,1.6,.5,1)}
+@keyframes phop{0%{transform:translateY(0) scale(1)}35%{transform:translateY(-9px) scale(1.06,.95)}70%{transform:translateY(0) scale(.97,1.04)}100%{transform:none}}
+.pepin.think .p-eyes ellipse{transform:translate(1.5px,-1.5px)}
+.p-badge{position:absolute;top:4px;right:4px;width:13px;height:13px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2.5px var(--bg);display:none}
+.p-bubble{position:absolute;left:4px;bottom:72px;width:min(320px,calc(100vw - 40px));border-radius:20px 20px 20px 6px;padding:14px 16px;opacity:0;transform:translateY(8px) scale(.96);transform-origin:bottom left;pointer-events:none;transition:opacity .22s,transform .32s cubic-bezier(.2,.9,.25,1)}
+.pepin.talk .p-bubble{opacity:1;transform:none;pointer-events:auto}
+.p-bubble p{margin:0 22px 0 0;font-size:15px;line-height:1.4;letter-spacing:-.01em}
+.p-bubble .c-close{position:absolute;top:9px;right:9px;width:24px;height:24px}
+.p-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.p-acts:empty{display:none}
+.p-act{padding:7px 14px;border-radius:99px;background:var(--field);font-weight:600;font-size:13px}
+.p-act.primary{background:var(--accent);color:#fff}
+.p-mood{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:52px;padding:7px 2px;border-radius:12px;background:var(--field);font-size:11px;font-weight:500;color:var(--muted)}
+.p-mood i{width:12px;height:12px;border-radius:50%;background:var(--mc)}
+.p-mood:hover{color:var(--ink)}
+.g-pepin{display:flex;align-items:center;gap:12px;margin:0 0 22px}
+.g-pepin svg{width:54px;height:54px;flex:none;overflow:visible}
+.g-pepin span{background:var(--surface);border:1px solid var(--hair);border-radius:16px 16px 16px 4px;padding:9px 13px;font-size:14px}
+
+/* ---------- message en bas (avec « Annuler ») ---------- */
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,12px);display:flex;align-items:center;gap:14px;padding:10px 12px 10px 18px;border-radius:99px;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s,transform .3s cubic-bezier(.2,.9,.25,1);font-size:14px;white-space:nowrap;max-width:calc(100vw - 24px)}
+.toast.open{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast span{overflow:hidden;text-overflow:ellipsis}
+.toast button{color:var(--accent);font-weight:600;padding:4px 8px}
+
+/* ---------- accessibilité ---------- */
+:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px;border-radius:6px}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
 @media (max-width:700px){
   .hero h1{font-size:38px}
   .hero p{font-size:14px}
@@ -311,7 +344,11 @@ body.vmode .crumb #home,body.vmode .crumb .sep{display:none!important}
   .card input,.card textarea{font-size:16px}
   .card{top:auto;bottom:calc(8px + env(safe-area-inset-bottom));left:8px;right:8px;width:auto;max-height:72%;transform:translateY(calc(100% + 30px));border-radius:26px}
   .crumb{display:none}
-  .otd{left:8px;right:8px;width:auto}
+  .pepin{left:auto;right:12px;bottom:calc(80px + env(safe-area-inset-bottom))}
+  .p-body{width:50px;height:50px}
+  .p-bubble{left:auto;right:2px;bottom:60px;border-radius:20px 20px 6px 20px;transform-origin:bottom right}
+  body.card-open .pepin{opacity:0;pointer-events:none}
+  .pill input,.mrow input{font-size:16px}
   .r-cols{grid-template-columns:1fr;gap:20px}
   .r-note{font-size:19px}
   .g-y{width:68px}
@@ -352,6 +389,7 @@ body.vmode .crumb #home,body.vmode .crumb .sep{display:none!important}
   <div class="mrow"><span>Naissance</span><span class="pill"><input type="date" id="birth"></span></div>
   <label class="mrow"><span>Courbe d’humeur</span><span class="switch"><input type="checkbox" id="moodToggle"><span></span></span></label>
   <div class="mh"></div>
+  <button class="pi" id="poster"><span><b>Partager ma frise</b><small>Une belle image de ta vie, prête à envoyer</small></span></button>
   <button class="pi" id="export"><span><b>Exporter ma frise</b><small>Un fichier à garder en sécurité</small></span></button>
   <button class="pi" id="import"><span><b>Importer une frise</b></span></button>
   <div class="mh"></div>
@@ -361,19 +399,16 @@ body.vmode .crumb #home,body.vmode .crumb .sep{display:none!important}
 
 <aside class="card glass" id="card"></aside>
 
-<div class="otd glass" id="install">
-  <div class="k"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg>Installer Frise</div>
-  <h3>Mets Frise sur ton écran d’accueil</h3>
-  <p>Touche <b>Partager</b> <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg> puis <b>Sur l’écran d’accueil</b>. Elle s’ouvrira en plein écran, comme une app.</p>
-  <button class="c-close" id="installClose" aria-label="Fermer"></button>
+<div class="pepin" id="pepin">
+  <div class="p-bubble glass" id="pBubble" role="status" aria-live="polite">
+    <button class="c-close" id="pClose" aria-label="Fermer le conseil"></button>
+    <p id="pText"></p>
+    <div class="p-acts" id="pActs"></div>
+  </div>
+  <button class="p-body" id="pBody" aria-label="Pépin, ton guide : voir un conseil"><i class="p-badge" id="pBadge"></i></button>
 </div>
-<div class="otd glass" id="otd">
-  <div class="k"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Ce jour-là</div>
-  <h3 id="otdTitle"></h3>
-  <p id="otdSub"></p>
-  <div class="acts"><button id="otdGo">Revoir ce moment</button></div>
-  <button class="c-close" id="otdClose" aria-label="Fermer"></button>
-</div>
+
+<div class="toast glass" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastAct"></button></div>
 
 <div class="reader" id="reader">
   <div class="r-bg" id="rBg"></div>
@@ -451,7 +486,15 @@ function duration(a, b) {
   return p.join(' et ') || 'moins d’un mois';
 }
 const mctx = document.createElement('canvas').getContext('2d');
-const textW = (s, font) => { mctx.font = font; return mctx.measureText(s).width; };
+const tCache = new Map();
+const textW = (s, font) => {
+  const k = font + '|' + s; let v = tCache.get(k);
+  if (v === undefined) { if (tCache.size > 4000) tCache.clear(); mctx.font = font; v = mctx.measureText(s).width; tCache.set(k, v); }
+  return v;
+};
+let rq = 0;
+const requestRender = () => { if (!rq) rq = requestAnimationFrame(() => { rq = 0; render(); }); };
+const RM = matchMedia('(prefers-reduced-motion: reduce)');
 function el(tag, cls, attrs) {
   const n = document.createElement(tag);
   if (cls) n.className = cls;
@@ -528,10 +571,54 @@ function sample() {
   };
 }
 const valid = d => d && typeof d.birth === 'string' && ['lanes', 'eras', 'arcs', 'events'].every(k => Array.isArray(d[k]));
-function load() { try { const d = JSON.parse(localStorage.getItem(KEY)); if (valid(d)) return d; } catch (e) {} return null; }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
+/* Nettoie une frise lue sur l'appareil ou importée : on garde ce qui est valide,
+   on répare ce qui peut l'être (piste disparue, fin avant début…) au lieu de planter. */
+const isoOk = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && toISO(toMs(v)) === v;
+function sanitize(d) {
+  if (!d || typeof d !== 'object' || !isoOk(d.birth)) return null;
+  const str = v => (v == null ? '' : String(v));
+  const hue = (v, dflt) => Number.isFinite(+v) ? +v : dflt;
+  const mood = (o, v) => { if ([-2, -1, 0, 1, 2].includes(v)) o.mood = v; return o; };
+  const arr = k => Array.isArray(d[k]) ? d[k].filter(x => x && typeof x === 'object') : [];
+  const out = { birth: d.birth };
+  if (d.sample) out.sample = true;
+  if (d.showMood === false) out.showMood = false;
+  out.lanes = arr('lanes').map(l => ({ id: str(l.id) || uid(), name: str(l.name), hue: hue(l.hue, 22) }));
+  if (!out.lanes.length) out.lanes = defaultLanes();
+  const ids = new Set(out.lanes.map(l => l.id)), lane = id => ids.has(id) ? id : out.lanes[0].id;
+  const span = (o, x) => { o.start = x.start; o.end = isoOk(x.end) ? (x.end < x.start ? x.start : x.end) : null; return o; };
+  out.eras = arr('eras').filter(e => isoOk(e.start)).map(e => mood(span({ id: str(e.id) || uid(), title: str(e.title), note: str(e.note), hue: hue(e.hue, 205) }, e), e.mood));
+  out.arcs = arr('arcs').filter(a => isoOk(a.start)).map(a => span({ id: str(a.id) || uid(), laneId: lane(a.laneId), title: str(a.title), note: str(a.note) }, a));
+  out.events = arr('events').filter(v => isoOk(v.date)).map(v => mood({ id: str(v.id) || uid(), laneId: lane(v.laneId), title: str(v.title), date: v.date, note: str(v.note) }, v.mood));
+  return out;
+}
+function load() { try { return sanitize(JSON.parse(localStorage.getItem(KEY))); } catch (e) { return null; } }
+
+/* Enregistrement + historique pour « Annuler » (⌘Z / Ctrl+Z, ou le bouton du message).
+   Une rafale de frappes compte pour une seule étape. */
+let undoStack = [], lastSnap = null, lastPush = 0, saveOk = true;
+function save(force) {
+  const snap = JSON.stringify(data);
+  if (lastSnap !== null && snap !== lastSnap) {
+    const now = Date.now();
+    if (force || now - lastPush > 900 || !undoStack.length) { undoStack.push(lastSnap); if (undoStack.length > 80) undoStack.shift(); }
+    lastPush = now;
+  }
+  lastSnap = snap;
+  try { localStorage.setItem(KEY, snap); saveOk = true; }
+  catch (e) { if (saveOk) { saveOk = false; setTimeout(() => pepinSay('Oups, je n’arrive plus à enregistrer sur cet appareil. Exporte ta frise pour ne rien perdre.', 'sad', [['Exporter', exportData]]), 0); } }
+}
+function undo() {
+  if (!undoStack.length) return toast('Rien à annuler');
+  const prev = undoStack.pop();
+  data = JSON.parse(prev); lastSnap = prev; lastPush = 0;
+  try { localStorage.setItem(KEY, prev); } catch (e) {}
+  if (sel && !find(sel.kind, sel.id)) { sel = null; card.classList.remove('open'); } else if (sel) openCard();
+  render(); toast('Modification annulée');
+}
 
 let data = load() || sample();
+lastSnap = JSON.stringify(data);
 let view = { start: 0, mpp: 1 };
 let sel = null, drag = null, anim = null, layout = null;
 
@@ -572,6 +659,7 @@ function detail() {
 function stopAnim() { if (anim) cancelAnimationFrame(anim.raf); anim = null; }
 function animateTo(target, ms = 650) {
   stopAnim();
+  if (RM.matches) ms = 1;
   const w = AX();
   const c0 = view.start + w / 2 * view.mpp, l0 = Math.log(view.mpp);
   const c1 = target.start + w / 2 * target.mpp, l1 = Math.log(target.mpp);
@@ -588,7 +676,7 @@ function animateTo(target, ms = 650) {
 function zoomAt(x, f, animated) {
   const t = T(x), mpp = clampMpp(view.mpp * f);
   const target = { mpp, start: t - x * mpp };
-  if (animated) animateTo(target, 380); else { stopAnim(); Object.assign(view, target); render(); }
+  if (animated) animateTo(target, 380); else { stopAnim(); Object.assign(view, target); requestRender(); }
 }
 function goOverview() { animateTo(overviewView()); }
 function focusRange(a, b) {
@@ -1064,6 +1152,7 @@ function updateChrome(d) {
   const c = T(AX() / 2);
   const era = data.eras.find(e => toMs(e.start) <= c && c < endMs(e));
   $('#crumbEra').textContent = era ? era.title : '';
+  if (window.pepinReady) setPepinHue(era && d > 0.05 ? era.hue : 38);
   crumb.querySelector('.sep').style.display = era ? '' : 'none';
   const z = $('#zoom');
   if (document.activeElement !== z) {
@@ -1087,7 +1176,7 @@ function laneAt(clientY) {
 const pointers = new Map();
 const pdist = () => { const [a, b] = [...pointers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
 const pmid = () => { const [a, b] = [...pointers.values()], r = stage.getBoundingClientRect(); return isV ? (a.y + b.y) / 2 - r.top : (a.x + b.x) / 2 - r.left; };
-document.addEventListener('gesturestart', e => e.preventDefault());
+stage.addEventListener('gesturestart', e => e.preventDefault());
 
 stage.addEventListener('pointerdown', e => {
   if (e.button !== 0) return;
@@ -1123,13 +1212,13 @@ stage.addEventListener('pointermove', e => {
     if (pointers.size < 2) return;
     view.mpp = clampMpp(drag.mpp0 * drag.d0 / Math.max(10, pdist()));
     view.start = drag.t0 - pmid() * view.mpp;
-    render(); return;
+    requestRender(); return;
   }
   const x = sx(e);
   if (!drag.moved && Math.abs(x - drag.x0) > 4) { drag.moved = true; document.body.classList.add('dragging'); }
   if (!drag.moved) return;
   const o = drag.o;
-  if (drag.type === 'pan') { view.start = drag.start0 - (x - drag.x0) * view.mpp; render(); return; }
+  if (drag.type === 'pan') { view.start = drag.start0 - (x - drag.x0) * view.mpp; requestRender(); return; }
   if (drag.type === 'resize') {
     const t = snapMonth(T(x));
     if (drag.edge === 'start') o.start = toISO(Math.min(t, addMonths(endMs(o), -1)));
@@ -1145,7 +1234,7 @@ stage.addEventListener('pointermove', e => {
     const lid = laneAt(e.clientY);
     if (lid && lid !== o.laneId) { o.laneId = lid; openCard(); }
   }
-  render(); refreshCard();
+  requestRender(); refreshCard();
 });
 
 function endDrag(e) {
@@ -1167,11 +1256,11 @@ stage.addEventListener('wheel', e => {
   if (isV) {
     e.preventDefault(); stopAnim();
     if (e.ctrlKey || e.metaKey) zoomAt(sx(e), Math.exp(e.deltaY * 0.012));
-    else { view.start += e.deltaY * view.mpp; render(); }
+    else { view.start += e.deltaY * view.mpp; requestRender(); }
     return;
   }
   const horiz = Math.abs(e.deltaX) > Math.abs(e.deltaY);
-  if (horiz && !e.ctrlKey) { e.preventDefault(); stopAnim(); view.start += e.deltaX * view.mpp; render(); return; }
+  if (horiz && !e.ctrlKey) { e.preventDefault(); stopAnim(); view.start += e.deltaX * view.mpp; requestRender(); return; }
   const overflows = stage.scrollHeight > stage.clientHeight + 2;
   if (!e.ctrlKey && !e.metaKey && overflows && detail() > 0.98) return;
   e.preventDefault();
@@ -1216,7 +1305,14 @@ const card = $('#card');
 const cardOpen = () => card.classList.contains('open');
 function select(kind, id, focus) { sel = { kind, id }; openCard(focus); render(); }
 function deselect() { sel = null; card.classList.remove('open'); render(); }
-function changed() { delete data.sample; save(); render(); refreshCard(); }
+function changed() { delete data.sample; save(); render(); refreshCard(); pepinSoon(); }
+function removeItem(kind, o) {
+  const c = coll(kind), i = o ? c.indexOf(o) : -1;
+  if (i < 0) return;
+  c.splice(i, 1); sel = null; card.classList.remove('open');
+  delete data.sample; save(true); render();
+  toast(`« ${o.title || 'Sans titre'} » supprimé`, 'Annuler', undo);
+}
 
 const KIND = { era: 'Ère', arc: 'Arc', event: 'Moment', lane: 'Piste' };
 function section(title, content) { const s = el('div', 'sec'); s.append(el('h4', '', { text: title }), content); return s; }
@@ -1382,7 +1478,8 @@ function openCard(focus) {
       if (data.lanes.length === 1) return alert('Il faut garder au moins une piste.');
       if (n && !confirm(`Cette piste contient ${n} élément(s), qui seront aussi supprimés. Continuer ?`)) return;
       data.arcs = data.arcs.filter(a => a.laneId !== o.id); data.events = data.events.filter(v => v.laneId !== o.id);
-      data.lanes = data.lanes.filter(l => l !== o); sel = null; card.classList.remove('open'); changed();
+      data.lanes = data.lanes.filter(l => l !== o); sel = null; card.classList.remove('open');
+      delete data.sample; save(true); render(); toast(`Piste « ${o.name || 'Sans nom'} » supprimée`, 'Annuler', undo);
     };
   } else {
     const title = bindInput(o, 'title', 'text', 'c-title');
@@ -1404,7 +1501,7 @@ function openCard(focus) {
     note.value = o.note || '';
     note.oninput = () => { o.note = note.value; delete data.sample; save(); };
     card.append(section('Notes', note), foot);
-    del.onclick = () => { const c = coll(k); c.splice(c.indexOf(o), 1); sel = null; card.classList.remove('open'); changed(); };
+    del.onclick = () => removeItem(k, o);
     if (focus) title.focus({ preventScroll: true });
   }
   card.classList.add('open');
@@ -1451,29 +1548,12 @@ function onThisDay() {
   cands.sort((a, b) => a.delta - b.delta || (a.kind === 'event' ? -1 : 1));
   return cands[0] || null;
 }
-function showOnThisDay() {
-  let seen = null; try { seen = localStorage.getItem('frise.otd'); } catch (e) {}
-  if (seen === toISO(today())) return;
-  const c = onThisDay(); if (!c) return;
-  const when = c.delta === 0 ? 'jour pour jour' : c.delta === 1 ? 'à un jour près' : `à ${c.delta} jours près`;
-  $('#otdTitle').textContent = c.title || 'Sans titre';
-  $('#otdSub').textContent = `Il y a ${plural(c.ago, 'an')}, ${when} · ${fmtDate(c.iso)}`;
-  $('#otdClose').innerHTML = X_ICON;
-  const hide = () => { $('#otd').classList.remove('open'); try { localStorage.setItem('frise.otd', toISO(today())); } catch (e) {} };
-  $('#otdClose').onclick = hide;
-  $('#otdGo').onclick = () => {
-    hide();
-    if (c.kind === 'event') revealEvent(c.o);
-    else { select(c.kind, c.o.id); focusRange(toMs(c.o.start) - YEAR, endMs(c.o) + YEAR); }
-  };
-  setTimeout(() => $('#otd').classList.add('open'), 900);
-}
 
 /* ================= mode relire ================= */
 const reader = $('#reader');
 let rSlides = [], rIdx = 0;
 function openReader(startEraId) {
-  closePops(); $('#otd').classList.remove('open');
+  closePops(); if (window.pepinReady) pepinHide();
   rSlides = [{ k: 'intro' }, ...sortedEras().map((e, i) => ({ k: 'era', e, i })), { k: 'outro' }];
   rIdx = startEraId ? Math.max(0, rSlides.findIndex(s => s.e && s.e.id === startEraId)) : 0;
   reader.classList.add('open');
@@ -1646,7 +1726,9 @@ function drawGuide() {
   if (st.id === 'intro') {
     const rib = el('div', 'g-ribbon g-hero');
     [[95, 3], [42, 2], [205, 2.2], [262, 1.6], [22, 1.2]].forEach(([h, f], i) => rib.append(el('div', '', { '--h': h, style: { flex: f, animationDelay: (i * 0.12) + 's' } })));
-    inn.append(rib, el('h2', '', { text: 'Ta vie, en un coup d’œil.' }),
+    const gp = el('div', 'g-pepin'); gp.innerHTML = PEPIN_SVG;
+    gp.append(el('span', '', { text: 'Salut, moi c’est Pépin ! Je vais t’aider à dessiner ta vie.' }));
+    inn.append(gp, rib, el('h2', '', { text: 'Ta vie, en un coup d’œil.' }),
       el('p', 'sub', { text: 'Quelques questions, deux minutes, et ta frise prend forme : tes lieux, tes études, tes histoires, tes grands moments. Tu pourras tout modifier ensuite.' }));
   } else {
     inn.append(el('h2', '', { text: st.title }), el('p', 'sub', { text: st.sub }));
@@ -1710,8 +1792,9 @@ function finishGuide() {
       ...G.moments.filter(m => m.t.trim() && m.d).map(m => ({ id: uid(), laneId: lm.id, title: m.t.trim(), date: m.d, note: '' })),
     ],
   };
-  save(); sel = null; card.classList.remove('open');
+  save(true); sel = null; card.classList.remove('open');
   closeGuide();
+  setTimeout(() => pepinSay('Et voilà ta vie ! Touche un chapitre pour y entrer, ou ajoute des moments qui comptent.', 'happy', [['Ajouter un moment', () => createItem('event')], ['Plus tard', null]]), 2200);
   const ov = overviewView();
   view.mpp = ov.mpp / 8; view.start = toMs(birth) - (isV ? V_TOP : W() * 0.1) * view.mpp;
   render();
@@ -1740,16 +1823,20 @@ $('#zoom').oninput = e => {
 };
 $('#birth').onchange = e => { if (e.target.value) { data.birth = e.target.value; changed(); goOverview(); } };
 $('#moodToggle').onchange = e => { data.showMood = e.target.checked; save(); render(); };
-$('#export').onclick = () => {
+function exportData() {
   closePops();
   const { sample: _, ...clean } = data;
-  const a = el('a', '', { href: URL.createObjectURL(new Blob([JSON.stringify(clean, null, 2)], { type: 'application/json' })), download: 'ma-frise.json' });
+  const a = el('a', '', { href: URL.createObjectURL(new Blob([JSON.stringify(clean, null, 2)], { type: 'application/json' })), download: `ma-frise-${toISO(today())}.json` });
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-};
+  pState.exportAt = toISO(today()); pSave();
+  toast('Sauvegarde enregistrée dans tes téléchargements');
+}
+$('#export').onclick = exportData;
+$('#poster').onclick = makePoster;
 $('#import').onclick = () => { closePops(); $('#file').click(); };
 $('#file').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
-  try { const d = JSON.parse(await f.text()); if (!valid(d)) throw 0; data = d; sel = null; card.classList.remove('open'); save(); Object.assign(view, overviewView()); render(); }
+  try { const d = sanitize(JSON.parse(await f.text())); if (!d) throw 0; data = d; sel = null; card.classList.remove('open'); save(true); Object.assign(view, overviewView()); render(); toast('Frise importée', 'Annuler', undo); }
   catch (_) { alert('Ce fichier ne ressemble pas à une frise exportée.'); }
   e.target.value = '';
 };
@@ -1770,13 +1857,14 @@ document.addEventListener('keydown', e => {
     if (sel) return deselect();
     return goOverview();
   }
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !typing) { e.preventDefault(); return undo(); }
   if (typing || e.metaKey || e.ctrlKey) return;
   if (e.key === '+' || e.key === '=') zoomAt(AX() / 2, 1 / 1.8, true);
   else if (e.key === '-') zoomAt(AX() / 2, 1.8, true);
   else if (e.key === '0') goOverview();
   else if (e.key === 'r' || e.key === 'R') openReader(sel && sel.kind === 'era' ? sel.id : null);
   else if ((e.key === 'Backspace' || e.key === 'Delete') && sel && sel.kind !== 'lane') {
-    const c = coll(sel.kind), o = find(sel.kind, sel.id); c.splice(c.indexOf(o), 1); sel = null; card.classList.remove('open'); changed();
+    removeItem(sel.kind, find(sel.kind, sel.id));
   }
 });
 
@@ -1799,15 +1887,222 @@ isV = isVertical();
 Object.assign(view, overviewView());
 render();
 
-/* Installation sur iPhone : petite aide dans Safari, rien quand l'app est déjà installée. */
+
+/* ================= Pépin, la mascotte =================
+   Un petit point coloré qui te guide : il prend la couleur de l'ère que tu regardes,
+   cligne des yeux, et propose au bon moment LE conseil le plus utile (un seul à la fois). */
+const PEPIN_SVG = `<svg viewBox="0 0 64 64" aria-hidden="true">
+  <defs><radialGradient id="pg" cx="34%" cy="28%" r="78%"><stop offset="0" stop-color="var(--p1, hsl(38 88% 70%))"/><stop offset="1" stop-color="var(--p2, hsl(62 80% 56%))"/></radialGradient></defs>
+  <ellipse class="p-shadow" cx="32" cy="58.5" rx="14" ry="2.8" fill="rgba(0,0,0,.13)"/>
+  <g class="p-bob">
+    <circle cx="32" cy="31" r="23" fill="url(#pg)"/>
+    <ellipse cx="24" cy="20.5" rx="7" ry="4.2" fill="#fff" opacity=".38" transform="rotate(-20 24 20.5)"/>
+    <g class="p-eyes"><ellipse cx="24.5" cy="29.5" rx="2.6" ry="3.5" fill="#1d1d1f"/><ellipse cx="39.5" cy="29.5" rx="2.6" ry="3.5" fill="#1d1d1f"/>
+      <circle cx="25.4" cy="28.2" r=".9" fill="#fff"/><circle cx="40.4" cy="28.2" r=".9" fill="#fff"/></g>
+    <circle cx="18.5" cy="36.5" r="3.4" fill="#ff5f87" opacity=".32"/><circle cx="45.5" cy="36.5" r="3.4" fill="#ff5f87" opacity=".32"/>
+    <path class="p-mouth" d="M27.5 37.5 Q32 41.5 36.5 37.5" fill="none" stroke="#1d1d1f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g></svg>`;
+const MOUTHS = {
+  smile: 'M27.5 37.5 Q32 41.5 36.5 37.5', happy: 'M25.5 36 Q32 44.5 38.5 36 Z', neutral: 'M28.5 39 L35.5 39',
+  sad: 'M27.5 41 Q32 36.5 36.5 41', think: 'M28.5 39.5 Q31.5 37.8 35.5 39.8', wow: 'M32 36.2 a2.5 3 0 1 0 .01 0 Z',
+};
+const pepinEl = $('#pepin');
+$('#pBody').insertAdjacentHTML('afterbegin', PEPIN_SVG);
+$('#pClose').innerHTML = X_ICON;
+function setFace(kind) {
+  const m = pepinEl.querySelector('.p-mouth');
+  m.setAttribute('d', MOUTHS[kind] || MOUTHS.smile);
+  m.setAttribute('fill', kind === 'happy' || kind === 'wow' ? '#1d1d1f' : 'none');
+  pepinEl.classList.toggle('think', kind === 'think');
+}
+function hop() { pepinEl.classList.remove('hop'); void pepinEl.offsetWidth; pepinEl.classList.add('hop'); }
+let pepinHue = 38;
+function setPepinHue(h) { if (h !== pepinHue) { pepinHue = h; pepinEl.style.setProperty('--ph', h); } }
+window.pepinReady = true;
+
+const PKEY = 'frise.pepin';
+let pState = { dismissed: {}, checkin: '', exportAt: '', lastAuto: '' };
+try { Object.assign(pState, JSON.parse(localStorage.getItem(PKEY)) || {}); } catch (e) {}
+function pSave() { try { localStorage.setItem(PKEY, JSON.stringify(pState)); } catch (e) {} }
+const isTouch = matchMedia('(pointer: coarse)').matches;
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
-let installSeen = null; try { installSeen = localStorage.getItem('frise.install'); } catch (e) {}
-if (isIOS && !standalone && !installSeen) {
-  $('#installClose').innerHTML = X_ICON;
-  $('#installClose').onclick = () => { $('#install').classList.remove('open'); try { localStorage.setItem('frise.install', '1'); } catch (e) {} showOnThisDay(); };
-  setTimeout(() => $('#install').classList.add('open'), 700);
-} else showOnThisDay();
+// Un conseil fermé revient au bout de 7 jours ; ceux marqués « once: » ne reviennent jamais.
+const isDismissed = id => { const t = pState.dismissed[id]; return !!t && (id.startsWith('once:') || Date.now() - t < 7 * DAY); };
+function dismiss(id) { if (!id || id === 'say') return; pState.dismissed[id] = Date.now(); pSave(); }
+
+/* Une période d'au moins 2 ans (après 4 ans) où aucun arc ne raconte rien. */
+function findGap() {
+  const from = lifeStart() + 4 * YEAR, to = today() - YEAR / 2;
+  const iv = data.arcs.map(a => [toMs(a.start), endMs(a)]).sort((a, b) => a[0] - b[0]);
+  let cur = from;
+  for (const [s0, e0] of iv) { if (s0 - cur >= 2 * YEAR && cur < to) return { a: cur, b: Math.min(s0, to) }; cur = Math.max(cur, e0); }
+  return to - cur >= 2 * YEAR ? { a: cur, b: to } : null;
+}
+function createArcAt(a, b) {
+  const s0 = snapMonth(a), e0 = snapMonth(b);
+  const o = { id: uid(), laneId: (data.lanes[1] || data.lanes[0]).id, title: '', start: toISO(s0), end: toISO(e0), note: '' };
+  data.arcs.push(o); delete data.sample; save(true);
+  select('arc', o.id, true); focusRange(s0 - YEAR, e0 + YEAR);
+}
+function goToOtd(c) { if (c.kind === 'event') revealEvent(c.o); else { select(c.kind, c.o.id); focusRange(toMs(c.o.start) - YEAR, endMs(c.o) + YEAR); } }
+
+/* Bilan du mois : une humeur en un geste, qui nourrit la courbe. */
+function monthToReview() {
+  const now = new Date(today()), day = now.getUTCDate();
+  if (day >= 24) return { y: now.getUTCFullYear(), m: now.getUTCMonth() };
+  if (day <= 6) { const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1)); return { y: d.getUTCFullYear(), m: d.getUTCMonth() }; }
+  return null;
+}
+function checkin(v, mm) {
+  const key = `${mm.y}-${String(mm.m + 1).padStart(2, '0')}`;
+  const end = Math.min(today(), Date.UTC(mm.y, mm.m + 1, 0));
+  const o = { id: uid(), laneId: data.lanes[0].id, title: `Bilan de ${MONTHS_L[mm.m]}`, date: toISO(end), mood: v, note: '' };
+  data.events.push(o); pState.checkin = key; pSave();
+  changed(); pepinReact(v);
+  pepinSay(v >= 1 ? 'Super ! C’est noté, ta courbe d’humeur monte.' : v <= -1 ? 'Merci de me le dire. C’est noté, ça compte aussi.' : 'C’est noté !', v >= 1 ? 'happy' : v <= -1 ? 'sad' : 'smile',
+    [['Ajouter un mot', () => { revealEvent(o); setTimeout(() => { const n = card.querySelector('.c-note'); n && n.focus({ preventScroll: true }); }, 450); }], ['Plus tard', null]]);
+}
+function pepinReact(v) { setFace(v >= 1 ? 'happy' : v <= -1 ? 'sad' : 'smile'); hop(); }
+
+function pepinTips() {
+  const tips = [], now = today();
+  if (data.sample) tips.push({ id: 'once:hello', p: 100, face: 'happy', text: 'Coucou, moi c’est Pépin ! Ici, c’est une frise d’exemple. On dessine la tienne ? Deux minutes suffisent.', acts: [['Créer ma frise', openGuide], ['Explorer d’abord', null]] });
+  if (isIOS && !standalone) tips.push({ id: 'install', p: 95, face: 'wow', text: 'Installe-moi sur ton écran d’accueil : touche Partager, puis « Sur l’écran d’accueil ». Je m’ouvrirai en plein écran, même sans réseau.', acts: [['Compris', null]] });
+  const otd = onThisDay();
+  if (otd) tips.push({ id: 'otd:' + toISO(now), p: 90, face: 'wow', text: `Ce jour-là, il y a ${plural(otd.ago, 'an')}${otd.delta ? ` (à ${plural(otd.delta, 'jour')} près)` : ''} : ${otd.title || 'un moment sans titre'}.`, acts: [['Revoir ce moment', () => goToOtd(otd)]] });
+  if (!data.sample) {
+    if (!data.eras.length) tips.push({ id: 'noera', p: 85, face: 'smile', text: 'Commence par découper ta vie en grands chapitres : l’enfance, les études, une ville, un amour…', acts: [['Ajouter une ère', () => createItem('era')]] });
+    const mm = monthToReview();
+    if (mm && pState.checkin !== `${mm.y}-${String(mm.m + 1).padStart(2, '0')}`)
+      tips.push({ id: `checkin:${mm.y}-${mm.m}`, p: 80, face: 'smile', text: `Alors, comment s’est passé ${MONTHS_L[mm.m]} ?`, moods: v => checkin(v, mm) });
+    const n = data.eras.length + data.arcs.length + data.events.length, last = pState.exportAt ? toMs(pState.exportAt) : 0;
+    if (n >= 6 && now - last > 30 * DAY) tips.push({ id: 'export', p: 70, face: 'smile', text: last ? 'Ça fait un mois depuis ta dernière sauvegarde. Un petit export pour être tranquille ?' : 'Ta frise n’existe que sur cet appareil. Fais-en une sauvegarde, au cas où.', acts: [['Sauvegarder', exportData]] });
+    const noMood = sortedEras().find(e => e.mood == null);
+    if (noMood) tips.push({ id: 'mood:' + noMood.id, p: 50, face: 'think', text: `Comment as-tu vécu « ${noMood.title || 'cette ère'} » ?`, moods: v => { noMood.mood = v; changed(); pepinReact(v); pepinSay('Merci ! Ta courbe d’humeur prend forme.', 'happy'); } });
+    const gap = findGap();
+    if (gap) tips.push({ id: 'gap:' + yearOf(gap.a), p: 45, face: 'think', text: `Je ne vois rien entre ${yearOf(gap.a)} et ${yearOf(gap.b)}. Que s’est-il passé à ce moment-là ?`, acts: [['Ajouter un arc', () => createArcAt(gap.a, gap.b)], ['Plus tard', null]] });
+    const noNote = sortedEras().find(e => !e.note);
+    if (noNote) tips.push({ id: 'note:' + noNote.id, p: 40, face: 'smile', text: `Tu n’as encore rien écrit sur « ${noNote.title || 'cette ère'} ». Une phrase suffit.`, acts: [['Écrire', () => { clickItem({ kind: 'era', id: noNote.id }); setTimeout(() => { const t = card.querySelector('.c-note'); t && t.focus({ preventScroll: true }); }, 500); }]] });
+    if (data.events.length < 5) tips.push({ id: 'moments', p: 30, face: 'happy', text: 'Ajoute un moment marquant : une rencontre, un départ, une victoire… Ce sont eux qui font vibrer ta frise.', acts: [['Ajouter un moment', () => createItem('event')]] });
+    if (data.eras.filter(e => e.note).length >= 2) tips.push({ id: 'read', p: 20, face: 'happy', text: 'Envie de relire ta vie comme un livre, chapitre par chapitre ?', acts: [['Relire', () => openReader()]] });
+    if (data.eras.length >= 3) tips.push({ id: 'poster', p: 15, face: 'wow', text: 'Ta frise est jolie ! Tu veux en faire une image à garder ou à partager ?', acts: [['Créer l’image', makePoster]] });
+  }
+  tips.push({ id: 'gestures', p: 5, face: 'smile', text: isTouch ? 'Astuce : pince pour zoomer, glisse pour voyager dans le temps, touche une ère pour y entrer.' : 'Astuce : pince ou ⌘ + molette pour zoomer, R pour relire, ⌘Z pour annuler.', acts: [['Merci !', null]] });
+  return tips.filter(t => !isDismissed(t.id)).sort((a, b) => b.p - a.p);
+}
+
+let pCur = null;
+const pepinOpen = () => pepinEl.classList.contains('talk');
+function pepinBadge() { $('#pBadge').style.display = !pepinOpen() && pepinTips().some(t => t.p >= 40) ? 'block' : 'none'; }
+function pepinShow(tip) {
+  pCur = tip;
+  $('#pText').textContent = tip.text;
+  const acts = $('#pActs'); acts.replaceChildren();
+  if (tip.moods) for (const m of MOODS) {
+    const b = el('button', 'p-mood', { type: 'button', '--mc': m.c, 'aria-label': m.label });
+    b.append(el('i'), el('span', '', { text: m.label }));
+    b.onclick = () => { dismiss(tip.id); pepinHide(); tip.moods(m.v); };
+    acts.append(b);
+  }
+  (tip.acts || []).forEach(([label, fn], i) => {
+    const b = el('button', 'p-act' + (i === 0 ? ' primary' : ''), { type: 'button', text: label });
+    b.onclick = () => { dismiss(tip.id); pepinHide(); if (fn) fn(); };
+    acts.append(b);
+  });
+  setFace(tip.face || 'smile');
+  pepinEl.classList.add('talk'); hop(); pepinBadge();
+}
+function pepinSay(text, face = 'happy', acts) { pepinShow({ id: 'say', text, face, acts: acts || [['OK', null]] }); }
+function pepinHide() { pepinEl.classList.remove('talk'); setFace('smile'); pepinBadge(); }
+const CHEERS = ['Tout est enregistré. Je veille sur ta frise !', 'Chaque souvenir ajouté rend ta frise plus belle.', 'Reviens me voir quand tu veux, je ne bouge pas d’ici.', 'Tu savais ? Tu peux relire ta vie comme un livre avec le bouton Relire.'];
+$('#pBody').onclick = () => {
+  if (pepinOpen()) return pepinHide();
+  const tips = pepinTips();
+  if (tips.length && tips[0].id !== 'gestures') pepinShow(tips[0]);
+  else pepinSay(CHEERS[Math.floor(Math.random() * CHEERS.length)], 'happy', [['Merci Pépin', null]]);
+};
+$('#pClose').onclick = () => { if (pCur) dismiss(pCur.id); pepinHide(); };
+let pTimer = 0;
+function pepinSoon() { clearTimeout(pTimer); pTimer = setTimeout(pepinBadge, 600); }
+// Au démarrage, un seul conseil spontané par jour, et seulement s'il est vraiment utile.
+setTimeout(() => {
+  const tips = pepinTips(), t = tips[0], day = toISO(today());
+  if (t && t.p >= 40 && pState.lastAuto !== day) { pState.lastAuto = day; pSave(); pepinShow(t); }
+  else pepinBadge();
+}, 1300);
+// Sur téléphone, Pépin s'efface quand la carte d'édition est ouverte.
+new MutationObserver(() => document.body.classList.toggle('card-open', card.classList.contains('open'))).observe(card, { attributes: true, attributeFilter: ['class'] });
+
+/* ================= affiche à partager ================= */
+async function makePoster() {
+  closePops();
+  const eras = sortedEras();
+  if (!eras.length) return pepinSay('Ajoute d’abord une ou deux ères, et je t’en fais une belle image.', 'think');
+  const Wp = 1080, Hp = 1350, c = document.createElement('canvas'); c.width = Wp; c.height = Hp;
+  const g = c.getContext('2d'), F = '-apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif';
+  const hsl = (h, s0, l) => `hsl(${h} ${s0}% ${l}%)`;
+  const bg = g.createLinearGradient(0, 0, 0, Hp); bg.addColorStop(0, '#fbfbfd'); bg.addColorStop(1, '#eeeef2');
+  g.fillStyle = bg; g.fillRect(0, 0, Wp, Hp);
+  const T0 = lifeStart(), TN = today();
+  g.fillStyle = '#1d1d1f'; g.font = `700 104px ${F}`; g.fillText('Ma vie', 96, 196);
+  g.fillStyle = '#86868b'; g.font = `500 36px ${F}`;
+  g.fillText(`${yearOf(T0)} — aujourd’hui · ${plural(eras.length, 'chapitre')}`, 100, 256);
+  const top = 340, bot = 1180, rx = 100, rw = 96, Y = t => top + (t - T0) / (TN - T0) * (bot - top);
+  g.save(); g.beginPath(); g.roundRect(rx, top, rw, bot - top, 40); g.clip();
+  g.fillStyle = '#e5e5ea'; g.fillRect(rx, top, rw, bot - top);
+  for (const e of eras) {
+    const y1 = Math.max(top, Y(toMs(e.start))), y2 = Math.min(bot, Y(endMs(e)));
+    if (y2 <= y1) continue;
+    const gr = g.createLinearGradient(rx, y1, rx + rw, y2); gr.addColorStop(0, hsl(e.hue, 64, 80)); gr.addColorStop(1, hsl(e.hue + 22, 64, 68));
+    g.fillStyle = gr; g.fillRect(rx, y1, rw, y2 - y1);
+    g.fillStyle = '#fbfbfd'; g.fillRect(rx, y1 - 2, rw, 4);
+  }
+  g.restore();
+  // étiquettes des ères, sans chevauchement
+  let last = -Infinity;
+  for (const e of eras) {
+    const y1 = Math.max(top, Y(toMs(e.start))), y2 = Math.min(bot, Y(endMs(e)));
+    if (y2 <= y1) continue;
+    const y = Math.max((y1 + y2) / 2, last + 104); last = y;
+    if (y > bot + 30) break;
+    g.fillStyle = hsl(e.hue, 45, 28); g.font = `650 46px ${F}`;
+    let t = e.title || 'Sans titre'; while (g.measureText(t).width > Wp - 340 && t.length > 4) t = t.slice(0, -2) + '…';
+    g.fillText(t, rx + rw + 48, y + 6);
+    g.fillStyle = '#86868b'; g.font = `500 30px ${F}`;
+    g.fillText(`${yearOf(toMs(e.start))} – ${e.end ? yearOf(endMs(e)) : 'aujourd’hui'}`, rx + rw + 50, y + 46);
+  }
+  // signature : Pépin et l'adresse
+  const px = Wp - 132, py = Hp - 92;
+  const pgd = g.createRadialGradient(px - 12, py - 14, 4, px, py, 40); pgd.addColorStop(0, hsl(38, 88, 70)); pgd.addColorStop(1, hsl(62, 80, 56));
+  g.fillStyle = pgd; g.beginPath(); g.arc(px, py, 38, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#1d1d1f'; for (const ex of [-12, 12]) { g.beginPath(); g.ellipse(px + ex, py - 3, 4.2, 5.6, 0, 0, Math.PI * 2); g.fill(); }
+  g.strokeStyle = '#1d1d1f'; g.lineWidth = 3.6; g.lineCap = 'round'; g.beginPath(); g.moveTo(px - 8, py + 11); g.quadraticCurveTo(px, py + 18, px + 8, py + 11); g.stroke();
+  g.fillStyle = '#86868b'; g.font = `500 28px ${F}`; g.textAlign = 'right';
+  g.fillText('Fait avec Frise', px - 62, py - 6); g.fillText(location.host + location.pathname.replace(/\/(index\.html)?$/, ''), px - 62, py + 30);
+  const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+  const file = new File([blob], 'ma-frise.png', { type: 'image/png' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: 'Ma frise' }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const a = el('a', '', { href: URL.createObjectURL(blob), download: 'ma-frise.png' });
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  toast('Image enregistrée dans tes téléchargements');
+}
+
+/* ================= message en bas ================= */
+let toastT = 0;
+function toast(msg, label, fn) {
+  const t = $('#toast'), b = $('#toastAct');
+  $('#toastMsg').textContent = msg;
+  b.style.display = label ? '' : 'none'; b.textContent = label || '';
+  b.onclick = () => { t.classList.remove('open'); if (fn) fn(); };
+  t.classList.add('open'); clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove('open'), label ? 6500 : 2600);
+}
+
+/* Demande au navigateur de ne pas effacer les données de Frise (Safari peut le faire au bout de 7 jours). */
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 if (standalone) document.documentElement.classList.add('standalone');
 
 if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
