@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frise de vie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f3ec; --surface:#fffdf8; --chip:#ece7dc; --ink:#1f1d1a; --muted:#7d766b;
+  --line:#e3ddd0; --grid:#eee9df; --accent:#c2410c;
+  --era-s:55%; --era-l:78%; --era-a:.32; --era-chip-l:84%; --era-ink-l:24%;
+  --arc-s:48%; --arc-l:50%;
+  --lw:168px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#131210; --surface:#1b1916; --chip:#26231f; --ink:#ece6da; --muted:#9a9286;
+    --line:#2e2a25; --grid:#211f1b; --accent:#f97316;
+    --era-l:32%; --era-a:.26; --era-chip-l:26%; --era-ink-l:86%;
+    --arc-l:46%;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#131210; --surface:#1b1916; --chip:#26231f; --ink:#ece6da; --muted:#9a9286;
+  --line:#2e2a25; --grid:#211f1b; --accent:#f97316;
+  --era-l:32%; --era-a:.26; --era-chip-l:26%; --era-ink-l:86%;
+  --arc-l:46%;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 Inter,system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+
+/* ---------- barre du haut ---------- */
+.bar{display:flex;align-items:center;gap:14px 20px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--surface);flex-wrap:wrap}
+.brand h1{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:30px;margin:0;line-height:1;letter-spacing:-.01em}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}
+.modes{display:flex;background:var(--chip);border-radius:10px;padding:3px;gap:2px}
+.modes button{border:0;background:transparent;padding:6px 11px;border-radius:7px;cursor:pointer;color:var(--muted);font-weight:500;display:flex;gap:6px;align-items:center}
+.modes button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.modes kbd{font:11px Inter,sans-serif;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.tools{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 10px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--chip)}
+.btn.icon{width:32px;padding:6px 0;text-align:center}
+.hint{padding:7px 16px;color:var(--muted);font-size:12px;border-bottom:1px solid var(--line);background:var(--surface)}
+.hint b{color:var(--ink);font-weight:600}
+
+/* ---------- frise ---------- */
+.frame{flex:1;display:flex;flex-direction:column;min-height:0;position:relative;overflow:hidden}
+.head{display:grid;grid-template-columns:var(--lw) 1fr;border-bottom:1px solid var(--line);background:var(--surface)}
+.corner{border-right:1px solid var(--line);display:flex;align-items:flex-end;padding:0 12px 12px;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.headcol{position:relative;height:68px;overflow:hidden;touch-action:none}
+#axis{position:absolute;left:0;right:0;top:0;height:28px}
+#eraband{position:absolute;left:0;right:0;top:31px;height:32px}
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden}
+.rows{display:grid;grid-template-columns:var(--lw) 1fr;min-height:100%}
+.labels{border-right:1px solid var(--line);background:var(--surface)}
+.bodycol{position:relative;overflow:hidden;touch-action:none;min-height:100%}
+.layer{position:absolute;inset:0;pointer-events:none}
+
+.tick{position:absolute;top:0;height:100%;border-left:1px solid var(--line)}
+.tick span{position:absolute;left:5px;top:7px;font-size:11px;color:var(--muted);white-space:nowrap}
+.tick.major span{color:var(--ink);font-weight:600}
+.gl{position:absolute;top:0;bottom:0;border-left:1px solid var(--grid)}
+.gl.major{border-color:var(--line)}
+.today{position:absolute;top:0;bottom:0;border-left:2px solid var(--accent);opacity:.75}
+.today-tag{position:absolute;top:6px;transform:translateX(-50%);background:var(--accent);color:#fff;font-size:10px;font-weight:600;padding:1px 6px;border-radius:9px;z-index:2}
+
+.era{position:absolute;top:0;height:32px;border-radius:8px;background:hsl(var(--h) var(--era-s) var(--era-chip-l));color:hsl(var(--h) 45% var(--era-ink-l));font-family:'Instrument Serif',Georgia,serif;font-size:18px;overflow:hidden;white-space:nowrap;display:flex;align-items:center;cursor:pointer;border:1.5px solid transparent}
+.era span{overflow:hidden;text-overflow:ellipsis;padding-right:10px}
+.era.sel{border-color:hsl(var(--h) 50% 45%)}
+.era-bg{position:absolute;top:0;bottom:0;background:hsl(var(--h) var(--era-s) var(--era-l) / var(--era-a));border-left:1px dashed hsl(var(--h) 40% 50% / .45)}
+
+.lane{position:relative;border-bottom:1px solid var(--line)}
+.lane.sel{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.lane-label{display:flex;align-items:flex-start;gap:9px;padding:13px 12px;border-bottom:1px solid var(--line);cursor:pointer;font-weight:550;overflow:hidden}
+.lane-label:hover,.lane-label.sel{background:var(--chip)}
+.lane-label .dot{width:9px;height:9px;border-radius:50%;background:hsl(var(--h) var(--arc-s) var(--arc-l));margin-top:5px;flex:none}
+.lane-label .n{overflow:hidden;text-overflow:ellipsis}
+.add-lane{display:block;width:100%;border:0;background:transparent;color:var(--muted);text-align:left;padding:12px;cursor:pointer}
+.add-lane:hover{color:var(--ink)}
+
+.arc{position:absolute;height:22px;border-radius:6px;background:hsl(var(--h) var(--arc-s) var(--arc-l));color:#fff;font-size:12px;font-weight:550;display:flex;align-items:center;white-space:nowrap;overflow:hidden;cursor:grab}
+.arc span{overflow:hidden;text-overflow:ellipsis;padding-right:8px}
+.arc.ongoing{background:linear-gradient(90deg,hsl(var(--h) var(--arc-s) var(--arc-l)) calc(100% - 44px),hsl(var(--h) var(--arc-s) var(--arc-l) / .12))}
+.arc.sel{outline:2px solid var(--ink);outline-offset:1px}
+.handle{position:absolute;top:0;bottom:0;width:9px;cursor:ew-resize;z-index:2}
+.handle[data-edge="start"]{left:0}
+.handle[data-edge="end"]{right:0}
+
+.ev{position:absolute;height:20px;display:flex;align-items:center;gap:6px;cursor:grab;white-space:nowrap;font-size:12px;font-weight:500}
+.ev .dot{width:11px;height:11px;border-radius:50%;background:hsl(var(--h) var(--arc-s) var(--arc-l));box-shadow:0 0 0 2px var(--surface),0 0 0 3px hsl(var(--h) 40% 45% / .35);flex:none}
+.ev.sel .dot{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--ink)}
+.ev.sel .t{text-decoration:underline;text-underline-offset:3px}
+
+body[data-mode="nav"] .headcol,body[data-mode="nav"] .bodycol{cursor:grab}
+body[data-mode="era"] .headcol,body[data-mode="era"] .bodycol,
+body[data-mode="arc"] .bodycol,body[data-mode="event"] .bodycol{cursor:crosshair}
+body.dragging,body.dragging *{cursor:grabbing!important;user-select:none}
+
+/* ---------- panneau ---------- */
+.panel{position:absolute;top:0;right:0;bottom:0;width:340px;max-width:100%;background:var(--surface);border-left:1px solid var(--line);transform:translateX(105%);transition:transform .2s ease;padding:18px;overflow:auto;z-index:10;box-shadow:-12px 0 30px rgba(0,0,0,.06)}
+.panel.open{transform:none}
+.panel .ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.panel .kind{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.panel .x{border:0;background:transparent;font-size:20px;cursor:pointer;color:var(--muted);line-height:1}
+.f{display:block;margin-bottom:14px}
+.f > span{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+.f input[type=text],.f input[type=date],.f select,.f textarea{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 10px;font:inherit}
+.f input.title{font-family:'Instrument Serif',Georgia,serif;font-size:24px;padding:6px 10px}
+.f textarea{min-height:120px;resize:vertical;line-height:1.5}
+.f input:disabled{opacity:.45}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.check{display:flex;gap:7px;align-items:center;font-size:13px;margin:-6px 0 14px;cursor:pointer}
+.dur{color:var(--muted);font-size:12px;margin:-6px 0 14px}
+.sw{display:flex;flex-wrap:wrap;gap:7px}
+.sw button{width:24px;height:24px;border-radius:50%;border:0;cursor:pointer;background:hsl(var(--h) var(--arc-s) var(--arc-l));box-shadow:0 0 0 2px var(--surface)}
+.sw button.on{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--ink)}
+.danger{margin-top:8px;border:1px solid color-mix(in srgb,#dc2626 40%,var(--line));color:#dc2626;background:transparent;border-radius:8px;padding:7px 12px;cursor:pointer}
+
+@media (max-width:700px){
+  :root{--lw:96px}
+  .brand p,.modes kbd{display:none}
+  .lane-label{font-size:12px;padding:12px 8px;gap:6px}
+  .corner{padding:0 8px 12px}
+  .panel{top:auto;left:0;width:auto;height:68%;border-left:0;border-top:1px solid var(--line);transform:translateY(105%);border-radius:14px 14px 0 0}
+}
+</style>
+</head>
+<body data-mode="nav">
+<header class="bar">
+  <div class="brand"><h1>Frise</h1><p>Ta vie en ères, arcs et moments</p></div>
+  <nav class="modes" id="modes">
+    <button data-mode="nav">Naviguer <kbd>V</kbd></button>
+    <button data-mode="era">+ Ère <kbd>E</kbd></button>
+    <button data-mode="arc">+ Arc <kbd>A</kbd></button>
+    <button data-mode="event">+ Moment <kbd>M</kbd></button>
+  </nav>
+  <div class="tools">
+    <button class="btn icon" id="zout" title="Dézoomer">−</button>
+    <button class="btn icon" id="zin" title="Zoomer">+</button>
+    <button class="btn" id="fit">Tout voir</button>
+    <button class="btn" id="export">Exporter</button>
+    <button class="btn" id="import">Importer</button>
+    <button class="btn" id="blank">Nouvelle frise</button>
+    <input type="file" id="file" accept="application/json" hidden>
+  </div>
+</header>
+<div class="hint" id="hint"></div>
+
+<div class="frame">
+  <div class="head">
+    <div class="corner">Pistes</div>
+    <div class="headcol" id="headcol"><div id="axis"></div><div id="eraband"></div></div>
+  </div>
+  <div class="scroll" id="scroll">
+    <div class="rows">
+      <div class="labels" id="labels"></div>
+      <div class="bodycol" id="bodycol">
+        <div class="layer" id="erabg"></div>
+        <div class="layer" id="grid"></div>
+        <div id="lanes" style="position:relative"></div>
+      </div>
+    </div>
+  </div>
+  <aside class="panel" id="panel"></aside>
+</div>
+
+<script>
+/* ================= utilitaires ================= */
+const $ = s => document.querySelector(s);
+const DAY = 864e5, YEAR = 365.2425 * DAY;
+const KEY = 'frise.v1';
+const HUES = [8, 24, 40, 85, 140, 172, 198, 222, 255, 285, 325];
+const MONTHS = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+const ROW = 28, EVROW = 24, PAD = 12;
+
+const uid = () => Math.random().toString(36).slice(2, 9);
+const toMs = s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, (m || 1) - 1, d || 1); };
+const toISO = ms => new Date(ms).toISOString().slice(0, 10);
+const today = () => { const n = new Date(); return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()); };
+const addMonths = (ms, n) => { const d = new Date(ms); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n, 1); };
+const snapMonth = ms => { const d = new Date(ms); let m = d.getUTCMonth(); if (d.getUTCDate() > 15) m++; return Date.UTC(d.getUTCFullYear(), m, 1); };
+const snapDay = ms => Math.round(ms / DAY) * DAY;
+const endMs = o => o.end ? toMs(o.end) : today();
+const fmtDate = s => { const d = new Date(toMs(s)); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+function duration(s, e) {
+  const a = new Date(s), b = new Date(e);
+  let m = (b.getUTCFullYear() - a.getUTCFullYear()) * 12 + b.getUTCMonth() - a.getUTCMonth();
+  const y = Math.floor(m / 12); m %= 12;
+  const parts = [];
+  if (y) parts.push(y + (y > 1 ? ' ans' : ' an'));
+  if (m) parts.push(m + ' mois');
+  return parts.join(' et ') || 'moins d’un mois';
+}
+
+/* ================= données ================= */
+function sample() {
+  const L = { m: 'l-moments', p: 'l-lieux', w: 'l-travail', a: 'l-amour', x: 'l-projets' };
+  return {
+    sample: true,
+    lanes: [
+      { id: L.m, name: 'Moments', hue: 24 },
+      { id: L.p, name: 'Lieux', hue: 172 },
+      { id: L.w, name: 'Études & travail', hue: 222 },
+      { id: L.a, name: 'Amour', hue: 340 },
+      { id: L.x, name: 'Projets & passions', hue: 40 },
+    ],
+    eras: [
+      { id: uid(), title: 'Enfance', start: '1997-03-01', end: '2009-09-01', hue: 85, note: '' },
+      { id: uid(), title: 'Adolescence', start: '2009-09-01', end: '2015-09-01', hue: 40, note: '' },
+      { id: uid(), title: 'Les années étudiantes', start: '2015-09-01', end: '2020-09-01', hue: 198, note: 'Lyon, puis Montréal. Les années où tout a commencé à se dessiner.' },
+      { id: uid(), title: 'Premiers pas à Paris', start: '2020-09-01', end: '2024-01-01', hue: 285, note: '' },
+      { id: uid(), title: 'Le grand virage', start: '2024-01-01', end: null, hue: 8, note: 'Démission, freelance, et l’impression de reprendre la main.' },
+    ],
+    arcs: [
+      { id: uid(), laneId: L.p, title: 'Nantes', start: '1997-03-01', end: '2015-09-01', note: '' },
+      { id: uid(), laneId: L.p, title: 'Lyon', start: '2015-09-01', end: '2020-08-01', note: '' },
+      { id: uid(), laneId: L.p, title: 'Erasmus à Montréal', start: '2018-01-01', end: '2018-07-01', note: '' },
+      { id: uid(), laneId: L.p, title: 'Paris', start: '2020-09-01', end: null, note: '' },
+      { id: uid(), laneId: L.w, title: 'Lycée', start: '2012-09-01', end: '2015-07-01', note: '' },
+      { id: uid(), laneId: L.w, title: 'Licence', start: '2015-09-01', end: '2018-07-01', note: '' },
+      { id: uid(), laneId: L.w, title: 'Master', start: '2018-09-01', end: '2020-07-01', note: '' },
+      { id: uid(), laneId: L.w, title: 'Stage de fin d’études', start: '2020-01-01', end: '2020-07-01', note: '' },
+      { id: uid(), laneId: L.w, title: 'Premier CDI', start: '2020-10-01', end: '2023-12-01', note: '' },
+      { id: uid(), laneId: L.w, title: 'Freelance', start: '2024-02-01', end: null, note: '' },
+      { id: uid(), laneId: L.a, title: 'Première histoire sérieuse', start: '2016-04-01', end: '2019-02-01', note: '' },
+      { id: uid(), laneId: L.a, title: 'Relation avec T.', start: '2021-05-01', end: '2023-09-01', note: '' },
+      { id: uid(), laneId: L.x, title: 'Guitare', start: '2010-01-01', end: '2017-01-01', note: '' },
+      { id: uid(), laneId: L.x, title: 'Le groupe', start: '2013-01-01', end: '2015-07-01', note: '' },
+      { id: uid(), laneId: L.x, title: 'Course à pied', start: '2022-03-01', end: null, note: '' },
+    ],
+    events: [
+      { id: uid(), laneId: L.m, title: 'Naissance', date: '1997-03-14', note: '' },
+      { id: uid(), laneId: L.m, title: 'Bac', date: '2015-07-06', note: '' },
+      { id: uid(), laneId: L.m, title: 'Départ pour Lyon', date: '2015-09-01', note: '' },
+      { id: uid(), laneId: L.m, title: 'Arrivée à Montréal', date: '2018-01-08', note: '' },
+      { id: uid(), laneId: L.m, title: 'Premier appart seul', date: '2020-09-15', note: '' },
+      { id: uid(), laneId: L.m, title: 'Premier semi-marathon', date: '2023-04-16', note: '' },
+      { id: uid(), laneId: L.m, title: 'Démission', date: '2023-11-30', note: 'Le jour le plus effrayant et le plus libérateur.' },
+      { id: uid(), laneId: L.m, title: 'Premier client freelance', date: '2024-03-04', note: '' },
+      { id: uid(), laneId: L.a, title: 'Rupture', date: '2019-02-10', note: '' },
+      { id: uid(), laneId: L.a, title: 'Rencontre', date: '2021-05-22', note: '' },
+      { id: uid(), laneId: L.x, title: 'Premier concert', date: '2014-06-21', note: 'Fête de la musique, devant 40 personnes.' },
+    ],
+  };
+}
+function blank() {
+  return {
+    lanes: [
+      { id: uid(), name: 'Moments', hue: 24 },
+      { id: uid(), name: 'Lieux', hue: 172 },
+      { id: uid(), name: 'Études & travail', hue: 222 },
+      { id: uid(), name: 'Amour', hue: 340 },
+      { id: uid(), name: 'Projets & passions', hue: 40 },
+    ], eras: [], arcs: [], events: [],
+  };
+}
+function load() {
+  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.lanes)) return d; } catch (e) {}
+  return null;
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
+
+let data = load() || sample();
+let view = { start: 0, mpp: 1 };   // mpp = millisecondes par pixel
+let mode = 'nav';
+let sel = null;                     // { kind, id }
+
+const coll = k => ({ era: data.eras, arc: data.arcs, event: data.events, lane: data.lanes })[k];
+const find = (k, id) => coll(k).find(o => o.id === id);
+const laneHue = id => (data.lanes.find(l => l.id === id) || { hue: 30 }).hue;
+const nextHue = () => HUES[Math.floor(Math.random() * HUES.length)];
+
+/* ================= vue ================= */
+const headcol = $('#headcol'), bodycol = $('#bodycol');
+const Wd = () => headcol.clientWidth;
+const X = ms => (ms - view.start) / view.mpp;
+const T = x => view.start + x * view.mpp;
+
+function clampZoom() {
+  const min = DAY / 40, max = 160 * YEAR / Math.max(Wd(), 200);
+  view.mpp = Math.min(max, Math.max(min, view.mpp));
+}
+function zoomAt(x, f) { const t = T(x); view.mpp *= f; clampZoom(); view.start = t - x * view.mpp; render(); }
+function fit() {
+  const ts = [];
+  data.eras.forEach(e => ts.push(toMs(e.start), endMs(e)));
+  data.arcs.forEach(a => ts.push(toMs(a.start), endMs(a)));
+  data.events.forEach(v => ts.push(toMs(v.date)));
+  let a = Math.min(...ts), b = Math.max(...ts);
+  if (!ts.length) { b = today() + YEAR; a = b - 25 * YEAR; }
+  const w = Wd();
+  view.mpp = (b - a) / (w * 0.92); clampZoom();
+  view.start = a - w * 0.04 * view.mpp;
+  render();
+}
+
+/* ================= rendu ================= */
+function el(tag, cls, attrs) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (attrs) for (const k in attrs) {
+    if (k === 'text') n.textContent = attrs[k];
+    else if (k === 'style') Object.assign(n.style, attrs[k]);
+    else if (k.startsWith('--')) n.style.setProperty(k, attrs[k]);
+    else n.setAttribute(k, attrs[k]);
+  }
+  return n;
+}
+const handles = () => [el('div', 'handle', { 'data-edge': 'start' }), el('div', 'handle', { 'data-edge': 'end' })];
+const isSel = (k, id) => sel && sel.kind === k && sel.id === id;
+
+function tickSpec() {
+  const py = YEAR / view.mpp;
+  if (py < 9) return { u: 'y', s: 20 };
+  if (py < 18) return { u: 'y', s: 10 };
+  if (py < 40) return { u: 'y', s: 5 };
+  if (py < 90) return { u: 'y', s: 2 };
+  if (py < 300) return { u: 'y', s: 1 };
+  if (py < 700) return { u: 'm', s: 3 };
+  return { u: 'm', s: 1 };
+}
+function ticks() {
+  const sp = tickSpec(), w = Wd(), out = [];
+  const y0 = new Date(T(0)).getUTCFullYear() - 1, y1 = new Date(T(w)).getUTCFullYear() + 1;
+  if (sp.u === 'y') {
+    for (let y = Math.floor(y0 / sp.s) * sp.s; y <= y1; y += sp.s) out.push({ ms: Date.UTC(y, 0, 1), label: String(y), major: true });
+  } else {
+    for (let y = y0; y <= y1; y++) for (let m = 0; m < 12; m += sp.s)
+      out.push({ ms: Date.UTC(y, m, 1), label: m === 0 ? String(y) : MONTHS[m], major: m === 0 });
+  }
+  return out.filter(t => { const x = X(t.ms); return x > -80 && x < w + 40; });
+}
+
+function render() {
+  const w = Wd();
+  // axe + grille
+  const axis = $('#axis'), grid = $('#grid');
+  axis.replaceChildren(); grid.replaceChildren();
+  for (const t of ticks()) {
+    const x = X(t.ms);
+    const tk = el('div', 'tick' + (t.major ? ' major' : ''), { style: { left: x + 'px' } });
+    tk.append(el('span', '', { text: t.label }));
+    axis.append(tk);
+    grid.append(el('div', 'gl' + (t.major ? ' major' : ''), { style: { left: x + 'px' } }));
+  }
+  const tx = X(today());
+  grid.append(el('div', 'today', { style: { left: tx + 'px' } }));
+  axis.append(el('div', 'today-tag', { text: 'aujourd’hui', style: { left: tx + 'px' } }));
+
+  // ères
+  const band = $('#eraband'), ebg = $('#erabg');
+  band.replaceChildren(); ebg.replaceChildren();
+  for (const e of data.eras) {
+    const x1 = X(toMs(e.start)), x2 = X(endMs(e));
+    if (x2 < -20 || x1 > w + 20) continue;
+    const width = Math.max(4, x2 - x1);
+    const lab = el('div', 'era' + (isSel('era', e.id) ? ' sel' : ''), {
+      'data-kind': 'era', 'data-id': e.id, '--h': e.hue, style: { left: x1 + 'px', width: width + 'px' },
+      title: `${e.title} · ${duration(toMs(e.start), endMs(e))}`,
+    });
+    lab.append(el('span', '', { text: e.title || 'Sans titre', style: { paddingLeft: Math.max(10, -x1 + 10) + 'px' } }), ...handles());
+    band.append(lab);
+    ebg.append(el('div', 'era-bg', { '--h': e.hue, style: { left: x1 + 'px', width: width + 'px' } }));
+  }
+
+  // pistes
+  const lanesEl = $('#lanes'), labels = $('#labels');
+  lanesEl.replaceChildren(); labels.replaceChildren();
+  for (const lane of data.lanes) {
+    const L = layoutLane(lane);
+    const row = el('div', 'lane' + (isSel('lane', lane.id) ? ' sel' : ''), { 'data-lane': lane.id, style: { height: L.h + 'px' } });
+    for (const v of L.evs) {
+      const x = X(toMs(v.date));
+      if (x < -300 || x > w + 20) continue;
+      const n = el('div', 'ev' + (isSel('event', v.id) ? ' sel' : ''), {
+        'data-kind': 'event', 'data-id': v.id, '--h': lane.hue,
+        style: { left: (x - 5.5) + 'px', top: (PAD + L.evRow.get(v.id) * EVROW) + 'px' },
+        title: `${v.title} · ${fmtDate(v.date)}`,
+      });
+      n.append(el('span', 'dot'), el('span', 't', { text: v.title || 'Sans titre' }));
+      row.append(n);
+    }
+    for (const a of L.arcs) {
+      const x1 = X(toMs(a.start)), x2 = X(endMs(a));
+      if (x2 < -20 || x1 > w + 20) continue;
+      const n = el('div', 'arc' + (a.end ? '' : ' ongoing') + (isSel('arc', a.id) ? ' sel' : ''), {
+        'data-kind': 'arc', 'data-id': a.id, '--h': lane.hue,
+        style: { left: x1 + 'px', width: Math.max(4, x2 - x1) + 'px', top: (PAD + L.evH + L.arcRow.get(a.id) * ROW) + 'px' },
+        title: `${a.title} · ${duration(toMs(a.start), endMs(a))}`,
+      });
+      n.append(el('span', '', { text: a.title || 'Sans titre', style: { paddingLeft: Math.max(8, -x1 + 8) + 'px' } }), ...handles());
+      row.append(n);
+    }
+    lanesEl.append(row);
+
+    const lb = el('div', 'lane-label' + (isSel('lane', lane.id) ? ' sel' : ''), { '--h': lane.hue, style: { height: L.h + 'px' } });
+    lb.append(el('span', 'dot'), el('span', 'n', { text: lane.name || 'Sans nom' }));
+    lb.onclick = () => select('lane', lane.id);
+    labels.append(lb);
+  }
+  const add = el('button', 'add-lane', { text: '+ Ajouter une piste' });
+  add.onclick = () => { const l = { id: uid(), name: 'Nouvelle piste', hue: nextHue() }; data.lanes.push(l); save(); select('lane', l.id, true); };
+  labels.append(add);
+}
+
+function layoutLane(lane) {
+  const arcs = data.arcs.filter(a => a.laneId === lane.id).sort((a, b) => toMs(a.start) - toMs(b.start));
+  const rowsEnd = [], arcRow = new Map();
+  for (const a of arcs) {
+    const s = toMs(a.start), e = endMs(a);
+    let r = rowsEnd.findIndex(v => v <= s);
+    if (r < 0) { r = rowsEnd.length; rowsEnd.push(e); } else rowsEnd[r] = e;
+    arcRow.set(a.id, r);
+  }
+  const evs = data.events.filter(v => v.laneId === lane.id).sort((a, b) => toMs(a.date) - toMs(b.date));
+  const evEnd = [], evRow = new Map();
+  for (const v of evs) {
+    const x = X(toMs(v.date)), wpx = 22 + (v.title || 'Sans titre').length * 6.6;
+    let r = evEnd.findIndex(end => end <= x - 8);
+    if (r < 0) { r = evEnd.length; evEnd.push(x + wpx); } else evEnd[r] = x + wpx;
+    evRow.set(v.id, r);
+  }
+  const evH = evEnd.length * EVROW + (evEnd.length && rowsEnd.length ? 6 : 0);
+  const h = Math.max(54, PAD * 2 + evH + rowsEnd.length * ROW - (rowsEnd.length ? 6 : 0));
+  return { arcs, evs, arcRow, evRow, evH, h };
+}
+
+/* ================= modes ================= */
+const HINTS = {
+  nav: '<b>Glisse</b> pour te déplacer · <b>pince ou ⌘/Ctrl + molette</b> pour zoomer · <b>clique</b> un élément pour l’ouvrir · tire les <b>bords</b> d’une ère ou d’un arc pour l’allonger',
+  era: '<b>Glisse horizontalement</b> n’importe où pour tracer une ère (une grande période de ta vie)',
+  arc: '<b>Glisse dans une piste</b> pour tracer un arc (une histoire, un job, un lieu…)',
+  event: '<b>Clique dans une piste</b> pour poser un moment marquant',
+};
+function setMode(m) {
+  mode = m; document.body.dataset.mode = m;
+  document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+  let h = HINTS[m];
+  if (m === 'nav' && data.sample) h += ' — <i>ceci est une frise d’exemple : « Nouvelle frise » pour commencer la tienne</i>';
+  $('#hint').innerHTML = h;
+}
+document.querySelectorAll('#modes button').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+
+/* ================= interactions ================= */
+let drag = null;
+const px = e => e.clientX - bodycol.getBoundingClientRect().left;
+
+function onDown(e) {
+  if (e.button !== 0) return;
+  e.preventDefault();                                   // pas de sélection de texte pendant les glissés
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  const x = px(e);
+  const h = e.target.closest('.handle'), it = e.target.closest('[data-kind]');
+  const laneEl = e.target.closest('.lane');
+  e.currentTarget.setPointerCapture(e.pointerId);
+
+  if (h && it) {
+    const o = find(it.dataset.kind, it.dataset.id);
+    drag = { type: 'resize', kind: it.dataset.kind, o, edge: h.dataset.edge, x0: x };
+  } else if (it) {
+    const o = find(it.dataset.kind, it.dataset.id);
+    drag = { type: 'item', kind: it.dataset.kind, o, x0: x, s0: toMs(o.start || o.date), e0: o.end ? toMs(o.end) : null };
+  } else if (mode === 'era' || (mode === 'arc' && laneEl)) {
+    const t = snapMonth(T(x));
+    const o = { id: uid(), title: mode === 'era' ? 'Nouvelle ère' : 'Nouvel arc', start: toISO(t), end: toISO(addMonths(t, 1)), note: '' };
+    if (mode === 'era') { o.hue = nextHue(); data.eras.push(o); } else { o.laneId = laneEl.dataset.lane; data.arcs.push(o); }
+    drag = { type: 'create', kind: mode, o, anchor: t, x0: x };
+    render();
+  } else if (mode === 'event' && laneEl) {
+    drag = { type: 'event', lane: laneEl.dataset.lane, x0: x };
+  } else {
+    drag = { type: 'pan', x0: x, start0: view.start };
+  }
+  if (drag.type === 'pan' || drag.type === 'item') document.body.classList.add('dragging');
+}
+
+function onMove(e) {
+  if (!drag) return;
+  const x = px(e);
+  if (Math.abs(x - drag.x0) > 3) drag.moved = true;
+  if (!drag.moved) return;
+  const o = drag.o;
+  switch (drag.type) {
+    case 'pan':
+      view.start = drag.start0 - (x - drag.x0) * view.mpp; render(); break;
+    case 'resize': {
+      const t = snapMonth(T(x));
+      if (drag.edge === 'start') o.start = toISO(Math.min(t, addMonths(endMs(o), -1)));
+      else o.end = toISO(Math.max(t, addMonths(toMs(o.start), 1)));
+      render(); refreshPanel(); break;
+    }
+    case 'create': {
+      const t = snapMonth(T(x)); let s = Math.min(drag.anchor, t), en = Math.max(drag.anchor, t);
+      if (en === s) en = addMonths(s, 1);
+      o.start = toISO(s); o.end = toISO(en); render(); break;
+    }
+    case 'item': {
+      const dt = (x - drag.x0) * view.mpp;
+      if (drag.kind === 'event') o.date = toISO(snapDay(drag.s0 + dt));
+      else {
+        const ns = snapMonth(drag.s0 + dt);
+        o.start = toISO(ns);
+        if (drag.e0 !== null) o.end = toISO(snapMonth(ns + drag.e0 - drag.s0));
+      }
+      if (drag.kind !== 'era') {
+        const le = document.elementsFromPoint(e.clientX, e.clientY).find(n => n.classList && n.classList.contains('lane'));
+        if (le) o.laneId = le.dataset.lane;
+      }
+      render(); refreshPanel(); break;
+    }
+  }
+}
+
+function onUp(e) {
+  if (!drag) return;
+  const d = drag; drag = null;
+  document.body.classList.remove('dragging');
+  if (d.type === 'pan' && !d.moved && sel) { sel = null; closePanel(); render(); }
+  if (d.type === 'item' && !d.moved) select(d.kind, d.o.id);
+  if (d.type === 'create') {
+    if (!d.moved) d.o.end = toISO(addMonths(d.anchor, d.kind === 'era' ? 24 : 12));
+    setMode('nav'); select(d.kind, d.o.id, true);
+  }
+  if (d.type === 'event' && !d.moved) {
+    const o = { id: uid(), laneId: d.lane, title: 'Nouveau moment', date: toISO(snapDay(T(d.x0))), note: '' };
+    data.events.push(o); setMode('nav'); select('event', o.id, true);
+  }
+  if (d.type !== 'pan') { delete data.sample; save(); }
+  render();
+}
+
+function onWheel(e) {
+  const sc = $('#scroll');
+  const horiz = Math.abs(e.deltaX) > Math.abs(e.deltaY);
+  if (horiz && !e.ctrlKey) { e.preventDefault(); view.start += e.deltaX * view.mpp; render(); return; }
+  const overflows = sc.scrollHeight > sc.clientHeight + 2;
+  if (!e.ctrlKey && !e.metaKey && overflows && e.currentTarget === bodycol) return; // défilement vertical natif
+  e.preventDefault();
+  const r = bodycol.getBoundingClientRect();
+  zoomAt(e.clientX - r.left, Math.exp(e.deltaY * (e.ctrlKey ? 0.012 : 0.0025)));
+}
+
+for (const c of [headcol, bodycol]) {
+  c.addEventListener('pointerdown', onDown);
+  c.addEventListener('pointermove', onMove);
+  c.addEventListener('pointerup', onUp);
+  c.addEventListener('pointercancel', onUp);
+  c.addEventListener('wheel', onWheel, { passive: false });
+}
+
+/* ================= panneau d'édition ================= */
+const panel = $('#panel');
+const KIND_LABEL = { era: 'Ère', arc: 'Arc', event: 'Moment', lane: 'Piste' };
+
+function select(kind, id, focus) { sel = { kind, id }; render(); openPanel(focus); }
+function closePanel() { panel.classList.remove('open'); }
+function changed() { delete data.sample; save(); render(); refreshPanel(); }
+
+function field(label, input) { const f = el('label', 'f'); f.append(el('span', '', { text: label }), input); return f; }
+function bindInput(o, key, type, cls) {
+  const i = el('input', cls || '', { type });
+  i.dataset.bind = key; i.value = o[key] || '';
+  i.addEventListener('input', () => {
+    if (type === 'date' && !i.value) return;
+    o[key] = i.value;
+    if (key === 'start' && o.end && o.end < o.start) o.end = o.start;
+    if (key === 'end' && o.end < o.start) o.start = o.end;
+    changed();
+  });
+  return i;
+}
+function swatches(o) {
+  const w = el('div', 'sw');
+  for (const h of HUES) {
+    const b = el('button', h === o.hue ? 'on' : '', { '--h': h, type: 'button', 'aria-label': 'Couleur' });
+    b.onclick = () => { o.hue = h; w.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); changed(); };
+    w.append(b);
+  }
+  return w;
+}
+function laneSelect(o) {
+  const s = el('select');
+  for (const l of data.lanes) { const op = el('option', '', { value: l.id, text: l.name }); s.append(op); }
+  s.value = o.laneId; s.dataset.bind = 'laneId';
+  s.onchange = () => { o.laneId = s.value; changed(); };
+  return s;
+}
+
+function openPanel(focus) {
+  const o = sel && find(sel.kind, sel.id);
+  if (!o) return closePanel();
+  panel.replaceChildren();
+  const head = el('div', 'ph'); const x = el('button', 'x', { text: '×', title: 'Fermer' });
+  x.onclick = () => { sel = null; closePanel(); render(); };
+  head.append(el('span', 'kind', { text: KIND_LABEL[sel.kind] }), x);
+  panel.append(head);
+
+  if (sel.kind === 'lane') {
+    const name = bindInput(o, 'name', 'text', 'title');
+    panel.append(field('Nom de la piste', name), field('Couleur', swatches(o)));
+    const del = el('button', 'danger', { text: 'Supprimer la piste' });
+    del.onclick = () => {
+      const n = data.arcs.filter(a => a.laneId === o.id).length + data.events.filter(v => v.laneId === o.id).length;
+      if (n && !confirm(`Cette piste contient ${n} élément(s), qui seront aussi supprimés. Continuer ?`)) return;
+      data.arcs = data.arcs.filter(a => a.laneId !== o.id); data.events = data.events.filter(v => v.laneId !== o.id);
+      data.lanes = data.lanes.filter(l => l !== o); sel = null; closePanel(); changed();
+    };
+    panel.append(del);
+    panel.classList.add('open');
+    if (focus) { name.focus({ preventScroll: true }); name.select(); }
+    return;
+  }
+
+  const title = bindInput(o, 'title', 'text', 'title');
+  panel.append(field('Titre', title));
+
+  if (sel.kind === 'event') {
+    panel.append(field('Date', bindInput(o, 'date', 'date')), field('Piste', laneSelect(o)));
+  } else {
+    const end = bindInput(o, 'end', 'date'); end.disabled = !o.end;
+    const r = el('div', 'row2'); r.append(field('Début', bindInput(o, 'start', 'date')), field('Fin', end));
+    const chk = el('label', 'check'); const cb = el('input', '', { type: 'checkbox' }); cb.checked = !o.end;
+    cb.onchange = () => { o.end = cb.checked ? null : toISO(Math.max(today(), addMonths(toMs(o.start), 1))); end.disabled = cb.checked; end.value = o.end || ''; changed(); };
+    chk.append(cb, document.createTextNode('En cours'));
+    panel.append(r, chk, el('div', 'dur'));
+    panel.append(sel.kind === 'era' ? field('Couleur', swatches(o)) : field('Piste', laneSelect(o)));
+  }
+  const note = el('textarea', '', { placeholder: sel.kind === 'event' ? 'Ce qui s’est passé, ce que tu as ressenti…' : 'Ce que cette période a représenté pour toi…' });
+  note.value = o.note || ''; note.oninput = () => { o.note = note.value; delete data.sample; save(); };
+  panel.append(field('Notes', note));
+
+  const del = el('button', 'danger', { text: 'Supprimer' });
+  del.onclick = () => { const c = coll(sel.kind); c.splice(c.indexOf(o), 1); sel = null; closePanel(); changed(); };
+  panel.append(del);
+  panel.classList.add('open');
+  refreshPanel();
+  if (focus) { title.focus({ preventScroll: true }); title.select(); }
+}
+
+function refreshPanel() {
+  const o = sel && find(sel.kind, sel.id);
+  if (!o || !panel.classList.contains('open')) return;
+  panel.querySelectorAll('[data-bind]').forEach(i => { if (document.activeElement !== i) i.value = o[i.dataset.bind] || ''; });
+  const d = panel.querySelector('.dur');
+  if (d) d.textContent = (o.end ? 'Durée : ' : 'Depuis ') + duration(toMs(o.start), endMs(o));
+}
+
+/* ================= barre d'outils & clavier ================= */
+$('#zin').onclick = () => zoomAt(Wd() / 2, 1 / 1.6);
+$('#zout').onclick = () => zoomAt(Wd() / 2, 1.6);
+$('#fit').onclick = fit;
+$('#export').onclick = () => {
+  const { sample: _, ...clean } = data;
+  const a = el('a', '', { href: URL.createObjectURL(new Blob([JSON.stringify(clean, null, 2)], { type: 'application/json' })), download: 'ma-frise.json' });
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$('#import').onclick = () => $('#file').click();
+$('#file').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!['lanes', 'eras', 'arcs', 'events'].every(k => Array.isArray(d[k]))) throw 0;
+    data = d; sel = null; closePanel(); save(); setMode('nav'); fit();
+  } catch (_) { alert('Ce fichier ne ressemble pas à une frise exportée.'); }
+  e.target.value = '';
+};
+$('#blank').onclick = () => {
+  if (!data.sample && !confirm('Effacer la frise actuelle et repartir de zéro ?')) return;
+  data = blank(); sel = null; closePanel(); save(); setMode('era'); fit();
+};
+
+document.addEventListener('keydown', e => {
+  const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+  if (e.key === 'Escape') { if (typing) document.activeElement.blur(); else if (mode !== 'nav') setMode('nav'); else { sel = null; closePanel(); render(); } return; }
+  if (typing || e.metaKey || e.ctrlKey) return;
+  const k = e.key.toLowerCase();
+  if (k === 'v') setMode('nav'); else if (k === 'e') setMode('era'); else if (k === 'a') setMode('arc'); else if (k === 'm') setMode('event');
+  else if (k === '+' || k === '=') zoomAt(Wd() / 2, 1 / 1.6);
+  else if (k === '-') zoomAt(Wd() / 2, 1.6);
+  else if (k === 'f') fit();
+  else if ((e.key === 'Backspace' || e.key === 'Delete') && sel && sel.kind !== 'lane') {
+    const c = coll(sel.kind), o = find(sel.kind, sel.id); c.splice(c.indexOf(o), 1); sel = null; closePanel(); changed();
+  }
+});
+
+new ResizeObserver(() => render()).observe(headcol);
+setMode('nav');
+fit();
+</script>
+</body>
+</html>
