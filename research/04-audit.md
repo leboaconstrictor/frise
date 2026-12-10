@@ -38,7 +38,7 @@ sous les 16 ms d'une image à 60 i/s.
 
 ### Tests automatiques (Playwright, moteur WebKit = Safari)
 
-**36 tests, 36 réussis** (1 ignoré volontairement : raccourcis clavier sur iPhone).
+**52 tests, 52 réussis** (1 ignoré volontairement : raccourcis clavier sur iPhone), dont 16 ajoutés avec le filet de sécurité, la promesse et les repères temporels (dates simulées : anniversaire, Nouvel An, trois mois difficiles).
 
 | Test | Ordinateur | iPhone |
 |---|:---:|:---:|

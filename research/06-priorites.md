@@ -1,6 +1,9 @@
 # Les 3 changements à faire ensuite — et pourquoi ceux-là
 
-Rien de ce qui suit n'est codé : c'est une proposition, à valider. Chaque candidat est rattaché à une
+**Mise à jour du 10 décembre 2026 : les trois changements sélectionnés (C, A, B) sont codés, testés et en ligne**
+(`tests/pepin.spec.js`). Leur effet réel reste à mesurer (`01-mesure.md`) et à vérifier en tests utilisateurs (`05`).
+
+À l'origine, ce document était une proposition à valider. Chaque candidat est rattaché à une
 **preuve** trouvée dans ce dossier, et noté avec la grille **RICE** :
 **Portée** (part des utilisateurs touchés, sur 10) × **Impact** (0,5 faible → 3 massif)
 × **Confiance** (50 %, 80 %, 100 %) ÷ **Effort** (jours de travail).
