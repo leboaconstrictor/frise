@@ -280,6 +280,8 @@ body.vmode .axis-l{transform:translateY(-50%)}
 body.vmode .arc.ongoing{background:linear-gradient(180deg,hsl(var(--h) var(--as) var(--al)) calc(100% - 40px),hsl(var(--h) var(--as) var(--al) / .08))}
 body.vmode .arc.sel{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px hsl(var(--h) var(--as) var(--al))}
 .gh{background:var(--hair);pointer-events:none}
+#orient .o-v{display:block}#orient .o-h{display:none}
+body.vmode #orient .o-v{display:none}body.vmode #orient .o-h{display:block}
 body.vmode .crumb{display:flex}
 body.vmode .crumb #home,body.vmode .crumb .sep{display:none!important}
 .handle.v{cursor:ns-resize}
@@ -376,6 +378,10 @@ body.vmode .crumb #home,body.vmode .crumb .sep{display:none!important}
   <span class="zlabel" id="zlabel"></span>
   <span class="sep s1"></span>
   <button class="iconbtn" id="overview" aria-label="Vue d’ensemble" title="Vue d’ensemble (0)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  <button class="iconbtn" id="orient" aria-label="Basculer la frise entre horizontale et verticale" title="Frise horizontale / verticale (O)">
+    <svg class="o-h" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="8" rx="4"/><path d="M8 8v8M14 8v8"/></svg>
+    <svg class="o-v" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="18" rx="4"/><path d="M8 8h8M8 14h8"/></svg>
+  </button>
   <button class="textbtn" id="readBtn" title="Relire ma vie (R)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg><span>Relire</span></button>
   <span class="sep"></span>
   <button class="addbtn" id="addBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Ajouter</button>
@@ -388,6 +394,7 @@ body.vmode .crumb #home,body.vmode .crumb .sep{display:none!important}
 
 <div class="pop glass" id="menuPop">
   <div class="mrow"><span>Naissance</span><span class="pill"><input type="date" id="birth"></span></div>
+  <label class="mrow"><span>Orientation automatique<small style="display:block;color:var(--muted);font-size:12px">Verticale en portrait, horizontale sinon</small></span><span class="switch"><input type="checkbox" id="orientAuto"><span></span></span></label>
   <label class="mrow"><span>Courbe d’humeur</span><span class="switch"><input type="checkbox" id="moodToggle"><span></span></span></label>
   <div class="mh"></div>
   <button class="pi" id="poster"><span><b>Partager ma frise</b><small>Une belle image de ta vie, prête à envoyer</small></span></button>
@@ -640,7 +647,9 @@ const T = x => view.start + x * view.mpp;
 /* En portrait sur téléphone, la frise se déroule de haut en bas : X() et T() mesurent alors
    des positions verticales, et AX() est la longueur de l'axe du temps. */
 let isV = false;
-const isVertical = () => W() < H() && W() < 760;
+let orientPref = 'auto';   // 'auto' (selon l'écran), 'h' (toujours horizontale) ou 'v' (toujours verticale)
+try { orientPref = localStorage.getItem('frise.orient') || 'auto'; } catch (e) {}
+const isVertical = () => orientPref === 'v' ? true : orientPref === 'h' ? false : (W() < H() && W() < 760);
 const AX = () => isV ? H() : W();
 const V_TOP = 132, V_BOT = 96;
 
@@ -1809,7 +1818,7 @@ $('#addBtn').onclick = e => { e.stopPropagation(); menuPop.classList.remove('ope
 addPop.querySelectorAll('[data-add]').forEach(b => b.onclick = () => createItem(b.dataset.add));
 $('#menuBtn').onclick = e => {
   e.stopPropagation(); addPop.classList.remove('open');
-  $('#birth').value = data.birth; $('#moodToggle').checked = showMood();
+  $('#birth').value = data.birth; $('#moodToggle').checked = showMood(); $('#orientAuto').checked = orientPref === 'auto';
   menuPop.classList.toggle('open');
 };
 document.addEventListener('pointerdown', e => { if (!e.target.closest('.pop, #addBtn, #menuBtn')) closePops(); });
@@ -1863,6 +1872,7 @@ document.addEventListener('keydown', e => {
   if (e.key === '+' || e.key === '=') zoomAt(AX() / 2, 1 / 1.8, true);
   else if (e.key === '-') zoomAt(AX() / 2, 1.8, true);
   else if (e.key === '0') goOverview();
+  else if (e.key === 'o' || e.key === 'O') toggleOrientation();
   else if (e.key === 'r' || e.key === 'R') openReader(sel && sel.kind === 'era' ? sel.id : null);
   else if ((e.key === 'Backspace' || e.key === 'Delete') && sel && sel.kind !== 'lane') {
     removeItem(sel.kind, find(sel.kind, sel.id));
@@ -1872,18 +1882,35 @@ document.addEventListener('keydown', e => {
 /* Quand on tourne le téléphone, la frise pivote : on garde le même moment au centre
    et la même durée visible, avec un fondu. */
 let lastW = 0, lastV = null, lastLen = 0;
+function reorient(nv) {
+  const wasOverview = detail() < 0.01;
+  const span = (lastLen || AX()) * view.mpp, c = view.start + span / 2;
+  isV = nv;
+  if (wasOverview) Object.assign(view, overviewView());
+  else { view.mpp = clampMpp(span / AX()); view.start = c - AX() / 2 * view.mpp; }
+  if (!RM.matches) world.animate([{ opacity: 0, transform: 'scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.2,.9,.25,1)' });
+}
 new ResizeObserver(() => {
   const nv = isVertical();
-  if (lastV !== null && nv !== lastV) {
-    const wasOverview = detail() < 0.01;
-    const span = (lastLen || AX()) * view.mpp, c = view.start + span / 2;
-    isV = nv;
-    if (wasOverview) Object.assign(view, overviewView());
-    else { view.mpp = clampMpp(span / AX()); view.start = c - AX() / 2 * view.mpp; }
-    world.animate([{ opacity: 0, transform: 'scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.2,.9,.25,1)' });
-  } else if (lastW && detail() < 0.01) Object.assign(view, overviewView());
+  if (lastV !== null && nv !== lastV) reorient(nv);
+  else if (lastW && detail() < 0.01) Object.assign(view, overviewView());
   lastV = nv; lastW = W(); render(); lastLen = AX();
 }).observe(stage);
+function setOrientPref(pref) {
+  orientPref = pref;
+  try { localStorage.setItem('frise.orient', pref); } catch (e) {}
+  const nv = isVertical();
+  stopAnim();
+  if (nv !== isV) reorient(nv);
+  lastV = nv; render(); lastLen = AX();
+  $('#orientAuto').checked = pref === 'auto';
+}
+function toggleOrientation() {
+  setOrientPref(isV ? 'h' : 'v');
+  toast(isV ? 'Frise verticale' : 'Frise horizontale', 'Automatique', () => { setOrientPref('auto'); toast('Orientation automatique'); });
+}
+$('#orient').onclick = toggleOrientation;
+$('#orientAuto').onchange = e => { setOrientPref(e.target.checked ? 'auto' : (isV ? 'v' : 'h')); };
 isV = isVertical();
 Object.assign(view, overviewView());
 render();
